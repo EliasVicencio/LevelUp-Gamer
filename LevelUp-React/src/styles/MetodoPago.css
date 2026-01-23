@@ -1,0 +1,750 @@
+/* 
+ * Estilos para la página de Método de Pago
+ * Diseño seguro y profesional para procesamiento de pagos
+ */
+
+/* Contenedor principal */
+.metodo-pago-container {
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Títulos */
+.metodo-pago-container h1 {
+    color: #2c3e50;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 3px solid #9b59b6;
+    display: inline-block;
+}
+
+.metodo-pago-container h2 {
+    color: #34495e;
+    font-weight: 600;
+    margin: 1.5rem 0 1rem;
+}
+
+.metodo-pago-container h3 {
+    color: #7f8c8d;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+/* Layout principal */
+.pago-content {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+@media (max-width: 992px) {
+    .pago-content {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+
+/* Panel izquierdo - Resumen del pago */
+.resumen-pago {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
+    border: 1px solid #e8e8e8;
+    height: fit-content;
+    position: sticky;
+    top: 1rem;
+}
+
+.resumen-pago-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #f1f1f1;
+}
+
+.resumen-pago-header h2 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 1.5rem;
+}
+
+.numero-pedido {
+    background: #9b59b6;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Detalles del pago */
+.detalles-pago {
+    margin-bottom: 1.5rem;
+}
+
+.detalle-pago {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0;
+    color: #7f8c8d;
+    font-size: 0.95rem;
+    border-bottom: 1px solid #f1f1f1;
+}
+
+.detalle-pago:last-child {
+    border-bottom: none;
+}
+
+.detalle-pago.total {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2c3e50;
+    border-top: 2px solid #9b59b6;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+}
+
+.detalle-pago.valor {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+/* Seguridad */
+.seguridad-info {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+    margin-top: 1.5rem;
+}
+
+.seguridad-info h4 {
+    color: #2c3e50;
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.seguridad-info p {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    margin: 0;
+    line-height: 1.4;
+}
+
+/* Panel derecho - Formulario de pago */
+.formulario-pago {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    padding: 2rem;
+    border: 1px solid #e8e8e8;
+}
+
+/* Métodos de pago */
+.metodos-pago {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+}
+
+.metodo-pago-option {
+    position: relative;
+}
+
+.metodo-pago-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.metodo-pago-option label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.5rem 1rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    background: #ffffff;
+    height: 100%;
+}
+
+.metodo-pago-option label:hover {
+    border-color: #9b59b6;
+    background: #f8f5fc;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(155, 89, 182, 0.1);
+}
+
+.metodo-pago-option input[type="radio"]:checked + label {
+    border-color: #9b59b6;
+    background: #f3e9fc;
+    color: #9b59b6;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(155, 89, 182, 0.2);
+}
+
+.metodo-pago-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.metodo-pago-nombre {
+    font-weight: 600;
+    font-size: 1.1rem;
+    margin-bottom: 0.25rem;
+}
+
+.metodo-pago-desc {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+    margin-top: 0.5rem;
+}
+
+/* Formulario de tarjeta */
+.tarjeta-form {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.tarjeta-form h3 {
+    color: #2c3e50;
+    margin-top: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+/* Campos de tarjeta */
+.campo-tarjeta {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.campo-tarjeta label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.campo-tarjeta input {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    padding-right: 2.5rem;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1rem;
+    color: #2c3e50;
+    transition: all 0.3s ease;
+    background: #ffffff;
+    font-family: 'Courier New', monospace;
+}
+
+.campo-tarjeta input:focus {
+    outline: none;
+    border-color: #9b59b6;
+    box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.1);
+    background: #f8fafc;
+}
+
+.campo-tarjeta input.error {
+    border-color: #e74c3c;
+    background: #fff5f5;
+}
+
+.campo-tarjeta .icono-campo {
+    position: absolute;
+    right: 1rem;
+    top: 2.5rem;
+    color: #bdc3c7;
+    font-size: 1.2rem;
+}
+
+/* Layout de fecha y CVV */
+.tarjeta-fecha-cvv {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+@media (max-width: 576px) {
+    .tarjeta-fecha-cvv {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Información de tarjeta */
+.tarjeta-preview {
+    background: linear-gradient(135deg, #2c3e50, #4a6572);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.tarjeta-numero {
+    font-size: 1.5rem;
+    letter-spacing: 2px;
+    margin: 1rem 0;
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.tarjeta-info {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.tarjeta-chip {
+    width: 40px;
+    height: 30px;
+    background: linear-gradient(135deg, #f1c40f, #f39c12);
+    border-radius: 5px;
+    margin-bottom: 1rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.tarjeta-chip::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    right: 5px;
+    bottom: 5px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+}
+
+/* Paypal y otros métodos */
+.paypal-info,
+.efectivo-info,
+.transferencia-info {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    text-align: center;
+    animation: fadeInUp 0.5s ease-out;
+}
+
+.paypal-logo {
+    font-size: 3rem;
+    color: #003087;
+    margin-bottom: 1rem;
+}
+
+.efectivo-icon,
+.transferencia-icon {
+    font-size: 3rem;
+    color: #27ae60;
+    margin-bottom: 1rem;
+}
+
+/* Botones */
+.botones-pago {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid #f1f1f1;
+}
+
+.btn-volver-pago {
+    padding: 0.75rem 1.5rem;
+    background: #95a5a6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-volver-pago:hover {
+    background: #7f8c8d;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(149, 165, 166, 0.3);
+}
+
+.btn-procesar-pago {
+    padding: 0.75rem 1.5rem;
+    background: linear-gradient(135deg, #9b59b6, #8e44ad);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.btn-procesar-pago:hover {
+    background: linear-gradient(135deg, #8e44ad, #7d3c98);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(155, 89, 182, 0.3);
+}
+
+.btn-procesar-pago:disabled {
+    background: #bdc3c7;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-procesar-pago:disabled:hover {
+    background: #bdc3c7;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Pantalla de éxito */
+.pago-exitoso {
+    text-align: center;
+    padding: 3rem 2rem;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 2px solid #27ae60;
+    animation: successAnimation 0.6s ease-out;
+}
+
+@keyframes successAnimation {
+    0% {
+        transform: scale(0.9);
+        opacity: 0;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.pago-exitoso-icono {
+    font-size: 5rem;
+    color: #27ae60;
+    margin-bottom: 1.5rem;
+    animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+.pago-exitoso h2 {
+    color: #27ae60;
+    margin-bottom: 1rem;
+}
+
+.pago-exitoso p {
+    color: #7f8c8d;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.numero-transaccion {
+    background: #2c3e50;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-family: 'Courier New', monospace;
+    margin: 1rem auto;
+    display: inline-block;
+    font-size: 0.9rem;
+}
+
+/* Loader de procesamiento */
+.procesando-pago {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.spinner-pago {
+    width: 60px;
+    height: 60px;
+    border: 4px solid #f1f1f1;
+    border-top: 4px solid #9b59b6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 1.5rem;
+}
+
+.procesando-pago p {
+    color: #7f8c8d;
+    font-size: 1.1rem;
+    text-align: center;
+}
+
+/* Validación y errores */
+.mensaje-error {
+    background: #fee;
+    color: #c33;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid #fcc;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+.mensaje-exito {
+    background: #efe;
+    color: #393;
+    padding: 1rem;
+    border-radius: 8px;
+    border: 1px solid #cfc;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Tarjetas aceptadas */
+.tarjetas-aceptadas {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.tarjeta-icono {
+    font-size: 2rem;
+    opacity: 0.7;
+    transition: opacity 0.3s ease;
+}
+
+.tarjeta-icono:hover {
+    opacity: 1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .metodo-pago-container {
+        margin: 1rem auto;
+        padding: 0 0.75rem;
+    }
+    
+    .pago-content {
+        gap: 1rem;
+    }
+    
+    .resumen-pago,
+    .formulario-pago {
+        padding: 1.25rem;
+    }
+    
+    .metodos-pago {
+        grid-template-columns: 1fr;
+    }
+    
+    .botones-pago {
+        flex-direction: column;
+    }
+    
+    .tarjeta-numero {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .metodo-pago-container h1 {
+        font-size: 1.75rem;
+    }
+    
+    .formulario-pago {
+        padding: 1rem;
+    }
+    
+    .tarjeta-form {
+        padding: 1rem;
+    }
+    
+    .campo-tarjeta input {
+        padding: 0.65rem 0.85rem;
+        font-size: 0.95rem;
+    }
+    
+    .pago-exitoso {
+        padding: 2rem 1rem;
+    }
+}
+
+/* Animaciones para interacciones */
+.btn-procesar-pago.procesando {
+    position: relative;
+    color: transparent;
+}
+
+.btn-procesar-pago.procesando::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border: 2px solid white;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: buttonSpin 1s linear infinite;
+}
+
+@keyframes buttonSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Tooltips */
+.tooltip-pago {
+    position: relative;
+    display: inline-block;
+    margin-left: 0.5rem;
+    color: #3498db;
+    cursor: help;
+}
+
+.tooltip-pago .tooltip-text {
+    visibility: hidden;
+    width: 200px;
+    background-color: #2c3e50;
+    color: white;
+    text-align: center;
+    padding: 0.5rem;
+    border-radius: 6px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -100px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    font-size: 0.85rem;
+}
+
+.tooltip-pago:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+.tooltip-pago .tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #2c3e50 transparent transparent transparent;
+}
+
+/* Estilos para modales de confirmación */
+.modal-confirmacion {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.modal-contenido {
+    background: white;
+    padding: 2rem;
+    border-radius: 12px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
