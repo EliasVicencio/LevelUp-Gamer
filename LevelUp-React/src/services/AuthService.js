@@ -1,7 +1,8 @@
+
 import axios from 'axios';
 import { API_BASE_URL } from '../config/api';
+import { normalizeRole, isAdminRole } from '../utils/roles';
 
-// Crear instancia de axios con configuración
 const api = axios.create({
     baseURL: API_BASE_URL,
     timeout: 30000,
@@ -12,136 +13,139 @@ const api = axios.create({
     withCredentials: false
 });
 
+const publicAuthPaths = [
+    '/api/auth/login',
+    '/api/auth/register',
+    '/api/admin/auth/login'
+];
+
 class AuthService {
-    // Login general (para usuarios normales y admin)
+
+    saveSession(data, requireAdmin = false) {
+        if (!data || data.success === false) {
+            throw new Error(data?.message || 'Error de autenticación');
+        }
+
+        if (!data.token || !data.user) {
+            throw new Error('Respuesta de autenticación incompleta');
+        }
+
+        const userData = {
+            ...data.user,
+            rol: normalizeRole(data.user.rol || data.user.role)
+        };
+
+        if (requireAdmin && !isAdminRole(userData.rol)) {
+            throw new Error('El usuario no tiene permisos de administrador');
+        }
+
+        // Limpiar información de sesiones anteriores
+        localStorage.removeItem('adminToken');
+        localStorage.removeItem('adminEmail');
+        localStorage.removeItem('isAdmin');
+
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(userData));
+
+        // Compatibilidad temporal con servicios existentes
+        if (isAdminRole(userData.rol)) {
+            localStorage.setItem('adminToken', data.token);
+            localStorage.setItem('adminEmail', userData.email);
+        }
+
+        return {
+            ...data,
+            user: userData
+        };
+    }
+
+    getErrorMessage(error, fallback) {
+        if (error.code === 'ECONNABORTED') {
+            return 'La solicitud tardó demasiado. Intenta nuevamente.';
+        }
+
+        if (
+            error.code === 'ERR_NETWORK' ||
+            error.code === 'ECONNREFUSED'
+        ) {
+            return 'No se puede conectar al servidor.';
+        }
+
+        if (error.response) {
+            const status = error.response.status;
+
+            if (status === 401) {
+                return 'Credenciales incorrectas';
+            }
+
+            if (status === 403) {
+                return 'No tienes permisos para realizar esta acción';
+            }
+
+            if (status === 409) {
+                return 'El registro ya existe';
+            }
+
+            return error.response.data?.message || fallback;
+        }
+
+        return error.message || fallback;
+    }
+
     async login(loginData) {
         try {
-            console.log('🔵 [AuthService] Iniciando login...', { email: loginData.email });
-            
-            const response = await api.post('/api/auth/login', loginData);
-            
-            console.log('✅ [AuthService] Login exitoso:', {
-                status: response.status,
-                data: response.data
-            });
-            
-            if (response.data && response.data.success !== false) {
-                // Guardar token JWT
-                if (response.data.token) {
-                    localStorage.setItem('token', response.data.token);
-                    console.log('🔑 Token JWT guardado en localStorage');
-                }
-                
-                // Guardar usuario
-                if (response.data.user) {
-                    const userData = response.data.user;
-                    localStorage.setItem('user', JSON.stringify(userData));
-                    console.log('👤 Usuario guardado:', userData);
-                    
-                    // Guardar rol específico si es admin
-                    if (userData.rol === 'ADMIN') {
-                        localStorage.setItem('isAdmin', 'true');
-                    }
-                }
-                
-                return response.data;
-            } else {
-                const errorMessage = response.data.message || 'Error en el login';
-                throw new Error(errorMessage);
-            }
-            
+            const response = await api.post(
+                '/api/auth/login',
+                loginData
+            );
+
+            return this.saveSession(response.data);
+
         } catch (error) {
-            console.error('❌ [AuthService] Error en login:', error);
-            
-            let errorMessage = 'Error de conexión con el servidor';
-            
-            if (error.code === 'ECONNABORTED') {
-                errorMessage = 'La solicitud tardó demasiado. Intenta nuevamente.';
-            } else if (error.code === 'ECONNREFUSED' || error.code === 'ERR_NETWORK') {
-                errorMessage = 'No se puede conectar al servidor. Inténtalo nuevamente en unos momentos.';
-            } else if (error.response) {
-                if (error.response.status === 401) {
-                    errorMessage = 'Credenciales incorrectas';
-                } else if (error.response.data) {
-                    errorMessage = error.response.data.message || `Error ${error.response.status}`;
-                }
-            }
-            
-            throw new Error(errorMessage);
+            throw new Error(
+                this.getErrorMessage(error, 'Error al iniciar sesión')
+            );
         }
     }
 
-    // Login específico para administrador (usa el mismo endpoint pero verifica rol)
     async adminLogin(email, password) {
         try {
-            console.log('🔵 [AuthService] Iniciando login de administrador...', { email });
-            
-            const response = await api.post('/api/auth/login', {
-                email,
-                password
-            });
-            
-            console.log('✅ [AuthService] Login admin exitoso:', response.data);
-            
-            if (response.data && response.data.success !== false) {
-                const userData = response.data.user;
-                
-                // Verificar que el usuario tenga rol de ADMIN
-                if (userData.rol !== 'ADMIN') {
-                    throw new Error('El usuario no tiene permisos de administrador');
-                }
-                
-                // Guardar token JWT
-                if (response.data.token) {
-                    localStorage.setItem('token', response.data.token);
-                    localStorage.setItem('adminToken', response.data.token); // También guardar como adminToken
-                }
-                
-                // Guardar datos de usuario
-                localStorage.setItem('user', JSON.stringify(userData));
-                localStorage.setItem('isAdmin', 'true');
-                localStorage.setItem('adminEmail', email);
-                
-                return response.data;
-            } else {
-                throw new Error(response.data.message || 'Error en el login de administrador');
-            }
-            
+            const response = await api.post(
+                '/api/admin/auth/login',
+                { email, password }
+            );
+
+            return this.saveSession(response.data, true);
+
         } catch (error) {
-            console.error('❌ [AuthService] Error en login admin:', error);
-            
-            let errorMessage = 'Error de conexión con el servidor';
-            
-            if (error.response) {
-                if (error.response.status === 401) {
-                    errorMessage = 'Credenciales de administrador incorrectas';
-                } else if (error.response.data) {
-                    errorMessage = error.response.data.message || `Error ${error.response.status}`;
-                }
-            } else if (error.message) {
-                errorMessage = error.message;
-            }
-            
-            throw new Error(errorMessage);
+            throw new Error(
+                this.getErrorMessage(
+                    error,
+                    'Error en el acceso administrativo'
+                )
+            );
         }
     }
 
     async register(registerData) {
         try {
-            console.log('🔵 [AuthService] Iniciando registro...', { 
-                email: registerData.email,
-                nombre: registerData.nombre 
-            });
-            
-            // Validación básica
-            if (!registerData.nombre || !registerData.email || !registerData.password || !registerData.confirmPassword) {
-                throw new Error('Todos los campos obligatorios deben estar completos');
+            if (
+                !registerData.nombre ||
+                !registerData.email ||
+                !registerData.password ||
+                !registerData.confirmPassword
+            ) {
+                throw new Error(
+                    'Todos los campos obligatorios deben estar completos'
+                );
             }
-            
-            if (registerData.password !== registerData.confirmPassword) {
+
+            if (
+                registerData.password !== registerData.confirmPassword
+            ) {
                 throw new Error('Las contraseñas no coinciden');
             }
-            
+
             const registrationPayload = {
                 nombre: registerData.nombre.trim(),
                 email: registerData.email.toLowerCase().trim(),
@@ -151,149 +155,127 @@ class AuthService {
                 direccion: registerData.direccion || null,
                 fechaNacimiento: registerData.fechaNacimiento || null
             };
-            
-            console.log('📤 [AuthService] Enviando datos de registro:', registrationPayload);
-            
-            const response = await api.post('/api/auth/register', registrationPayload);
-            
-            console.log('✅ [AuthService] Registro exitoso:', response.data);
-            
-            if (response.data && response.data.success !== false) {
-                if (response.data.token) {
-                    localStorage.setItem('token', response.data.token);
-                }
-                
-                if (response.data.user) {
-                    localStorage.setItem('user', JSON.stringify(response.data.user));
-                }
-                
-                return response.data;
-            } else {
-                throw new Error(response.data.message || 'Error en el registro');
-            }
-            
+
+            const response = await api.post(
+                '/api/auth/register',
+                registrationPayload
+            );
+
+            return this.saveSession(response.data);
+
         } catch (error) {
-            console.error('❌ [AuthService] Error en registro:', error);
-            
-            let errorMessage = 'Error de conexión con el servidor';
-            
-            if (error.response) {
-                if (error.response.status === 409) {
-                    errorMessage = 'El email ya está registrado';
-                } else if (error.response.status === 400) {
-                    errorMessage = 'Datos inválidos en el formulario';
-                } else if (error.response.data) {
-                    errorMessage = error.response.data.message || `Error ${error.response.status}`;
-                }
-            }
-            
-            throw new Error(errorMessage);
+            throw new Error(
+                this.getErrorMessage(error, 'Error en el registro')
+            );
         }
     }
 
     logout() {
-        console.log('🔴 [AuthService] Cerrando sesión...');
-        localStorage.removeItem('token');
-        localStorage.removeItem('adminToken');
-        localStorage.removeItem('user');
-        localStorage.removeItem('isAdmin');
-        localStorage.removeItem('adminEmail');
-        localStorage.removeItem('carrito');
+        [
+            'token',
+            'adminToken',
+            'user',
+            'isAdmin',
+            'adminEmail',
+            'carrito'
+        ].forEach(key => localStorage.removeItem(key));
     }
 
     getCurrentUser() {
-        const userStr = localStorage.getItem('user');
         try {
-            return userStr ? JSON.parse(userStr) : null;
-        } catch (e) {
-            console.error('❌ [AuthService] Error al parsear usuario:', e);
+            const storedUser = localStorage.getItem('user');
+
+            if (!storedUser) return null;
+
+            const user = JSON.parse(storedUser);
+
+            return {
+                ...user,
+                rol: normalizeRole(user.rol || user.role)
+            };
+
+        } catch {
             return null;
         }
     }
 
     getAuthToken() {
-        return localStorage.getItem('token') || localStorage.getItem('adminToken');
+        return localStorage.getItem('token');
     }
 
     isAdmin() {
         const user = this.getCurrentUser();
-        const isAdminStored = localStorage.getItem('isAdmin') === 'true';
-        
-        // Verificar de múltiples formas
-        return (user && (user.rol === 'ADMIN' || user.role === 'ROLE_ADMIN' || user.role === 'ADMIN')) || isAdminStored;
+
+        return (
+            this.isAuthenticated() &&
+            isAdminRole(user?.rol)
+        );
     }
 
     isAuthenticated() {
-        const token = this.getAuthToken();
-        return !!token;
+        return Boolean(
+            this.getAuthToken() && this.getCurrentUser()
+        );
     }
-    
-    // Verificar token con el servidor
+
     async verifyToken() {
         try {
-            const token = this.getAuthToken();
-            if (!token) return false;
-            
-            const response = await api.get('/api/auth/verify', {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                }
-            });
-            
+            if (!this.getAuthToken()) return false;
+
+            const response = await api.get('/api/auth/verify');
+
             return response.data.valid === true;
-        } catch (error) {
-            console.error('❌ Error verificando token:', error);
+
+        } catch {
             return false;
         }
     }
 }
 
-// Interceptor para agregar el token a las requests
-api.interceptors.request.use(
-    config => {
-        const token = new AuthService().getAuthToken();
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
-        
-        console.log(`📤 [Axios Request] ${config.method?.toUpperCase() || 'GET'} ${config.baseURL}${config.url}`);
-        return config;
-    },
-    error => {
-        console.error('❌ [Axios Request Error]', error);
-        return Promise.reject(error);
-    }
-);
-
-// Interceptor para respuestas
-api.interceptors.response.use(
-    response => {
-        console.log(`📥 [Axios Response] ${response.status} ${response.config.method?.toUpperCase() || 'GET'} ${response.config.url}`);
-        return response;
-    },
-    error => {
-        console.error('❌ [Axios Response Error]', {
-            url: error.config?.url,
-            method: error.config?.method,
-            status: error.response?.status,
-            statusText: error.response?.statusText,
-            message: error.message
-        });
-        
-        // Si es error 401 o 403, limpiar localStorage
-        if (error.response && (error.response.status === 401 || error.response.status === 403)) {
-            new AuthService().logout();
-            if (window.location.pathname !== '/login') {
-                window.location.href = '/login';
-            }
-        }
-        
-        return Promise.reject(error);
-    }
-);
-
-// Crear instancia del servicio
 export const authService = new AuthService();
 
-// Exportar api para uso en otros servicios
+api.interceptors.request.use(config => {
+    const isPublicAuth = publicAuthPaths.includes(config.url);
+    const token = authService.getAuthToken();
+
+    if (isPublicAuth) {
+        delete config.headers.Authorization;
+    } else if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+
+    return config;
+});
+
+api.interceptors.response.use(
+    response => response,
+    error => {
+        const status = error.response?.status;
+        const isPublicAuth = publicAuthPaths.includes(
+            error.config?.url
+        );
+
+        // Un 403 no significa que la sesión haya expirado.
+        if (status === 401 && !isPublicAuth) {
+            const currentToken = authService.getAuthToken();
+            const requestToken = error.config?.headers?.Authorization;
+
+            if (
+                currentToken &&
+                requestToken === `Bearer ${currentToken}`
+            ) {
+                const loginPath = authService.isAdmin()
+                    ? '/admin/login'
+                    : '/login';
+
+                authService.logout();
+
+                window.location.replace(loginPath);
+            }
+        }
+
+        return Promise.reject(error);
+    }
+);
+
 export { api };

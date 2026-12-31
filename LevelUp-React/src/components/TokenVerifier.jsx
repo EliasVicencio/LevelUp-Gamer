@@ -1,67 +1,135 @@
-// src/components/TokenVerifier.jsx (si no existe, créalo)
-import { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext';
+
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { authService } from '../services/AuthService';
 import { API_BASE } from '../config/api';
 
+const VERIFY_INTERVAL = 5 * 60 * 1000;
+
 export default function TokenVerifier({ children }) {
-  const { user, isAuthenticated, logout } = useAuth();
-  const [isVerifying, setIsVerifying] = useState(false); // Cambiado a false inicial
-  const navigate = useNavigate();
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
 
-  useEffect(() => {
-    const verifyToken = async () => {
-      if (isAuthenticated() && user) {
-        setIsVerifying(true);
-        try {
-          const token = localStorage.getItem('token');
-          if (!token) {
-            logout();
+    const logoutRef = useRef(logout);
+
+    // Mantener la referencia actualizada sin reiniciar
+    // la verificación en cada render.
+    useEffect(() => {
+        logoutRef.current = logout;
+    }, [logout]);
+
+    const token = authService.getAuthToken();
+
+    const userIdentity = user?.id ?? user?.email ?? null;
+
+    useEffect(() => {
+        if (!userIdentity || !token) {
             return;
-          }
-
-          // Verificar token con el backend
-          const response = await fetch(`${API_BASE}/auth/verify`, {
-            method: 'GET',
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          });
-          
-          if (!response.ok) {
-            // Token inválido o expirado
-            logout();
-            navigate('/login');
-          }
-        } catch (error) {
-          console.error('Error verificando token:', error);
-          // Si hay error de red, mantener la sesión por ahora
-        } finally {
-          setIsVerifying(false);
         }
-      }
-    };
 
-    verifyToken();
+        let active = true;
+        let verifying = false;
+        let controller = null;
 
-    // Verificar token periódicamente (cada 5 minutos)
-    const interval = setInterval(verifyToken, 5 * 60 * 1000);
-    
-    return () => clearInterval(interval);
-  }, [user, isAuthenticated, logout, navigate]);
+        const verifyToken = async () => {
+            if (!active || verifying) {
+                return;
+            }
 
-  if (isVerifying) {
-    return (
-      <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
-        <div className="text-center">
-          <div className="spinner-border text-primary" role="status">
-            <span className="visually-hidden">Verificando sesión...</span>
-          </div>
-          <p className="mt-3">Verificando tu sesión...</p>
-        </div>
-      </div>
-    );
-  }
+            // No verificar una sesión que ya fue reemplazada.
+            if (authService.getAuthToken() !== token) {
+                return;
+            }
 
-  return children;
+            verifying = true;
+            controller = new AbortController();
+
+            try {
+                const response = await fetch(
+                    `${API_BASE}/auth/verify`,
+                    {
+                        method: 'GET',
+                        headers: {
+                            Authorization: `Bearer ${token}`,
+                            Accept: 'application/json'
+                        },
+                        cache: 'no-store',
+                        signal: controller.signal
+                    }
+                );
+
+                if (
+                    !active ||
+                    authService.getAuthToken() !== token
+                ) {
+                    return;
+                }
+
+                let invalidSession = response.status === 401;
+
+                if (response.ok) {
+                    const data = await response.json();
+
+                    if (data.valid === false) {
+                        invalidSession = true;
+                    }
+                }
+
+                // Solo cerrar la sesión cuando el servidor
+                // confirma que el token ya no es válido.
+                if (
+                    invalidSession &&
+                    active &&
+                    authService.getAuthToken() === token
+                ) {
+                    const loginPath = authService.isAdmin()
+                        ? '/admin/login'
+                        : '/login';
+
+                    logoutRef.current();
+
+                    navigate(loginPath, {
+                        replace: true
+                    });
+                }
+
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    // Un error de conexión no implica
+                    // que la sesión haya expirado.
+                    console.warn(
+                        'No fue posible verificar la sesión.'
+                    );
+                }
+
+            } finally {
+                verifying = false;
+                controller = null;
+            }
+        };
+
+        // Verificar al iniciar o cambiar de sesión.
+        verifyToken();
+
+        // Verificación periódica en segundo plano.
+        const interval = setInterval(
+            verifyToken,
+            VERIFY_INTERVAL
+        );
+
+        return () => {
+            active = false;
+
+            clearInterval(interval);
+
+            if (controller) {
+                controller.abort();
+            }
+        };
+
+    }, [userIdentity, token, navigate]);
+
+    // Mantener la interfaz montada en todo momento.
+    return children;
 }

@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { isAdminRole } from '../utils/roles';
 
 export default function Login() {
   const [formData, setFormData] = useState({
@@ -39,7 +40,7 @@ export default function Login() {
       if (result.success) {
         // Redirigir según el rol del usuario
         const user = result.data.user;
-        if (user.rol === 'ADMIN') {
+        if (isAdminRole(user.rol)) {
           navigate('/admin/dashboard');
         } else {
           navigate('/');

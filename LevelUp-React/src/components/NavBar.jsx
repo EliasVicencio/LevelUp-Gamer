@@ -333,7 +333,7 @@ export default function NavBar() {
                                         )}
 
                                         {/* Opciones de Administrador (solo si es admin) */}
-                                        {isAdmin && (
+                                        {isAdmin() && (
                                             <>
                                                 <li>
                                                     <div className="dropdown-header text-success fw-bold">

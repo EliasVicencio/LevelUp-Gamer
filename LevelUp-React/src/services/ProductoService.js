@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { API_BASE } from '../config/api';
+import { authService } from './AuthService';
 
 const API_URL = `${API_BASE}/productos`;
 
@@ -16,7 +17,7 @@ class ProductoService {
 
   async crearProducto(producto) {
     try {
-      const token = localStorage.getItem('token');
+      const token = authService.getAuthToken();
       const response = await axios.post(API_URL, producto, {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -31,7 +32,7 @@ class ProductoService {
 
   async actualizarProducto(id, producto) {
     try {
-      const token = localStorage.getItem('token');
+      const token = authService.getAuthToken();
       const response = await axios.put(`${API_URL}/${id}`, producto, {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -46,7 +47,7 @@ class ProductoService {
 
   async eliminarProducto(id) {
     try {
-      const token = localStorage.getItem('token');
+      const token = authService.getAuthToken();
       await axios.delete(`${API_URL}/${id}`, {
         headers: {
           'Authorization': `Bearer ${token}`

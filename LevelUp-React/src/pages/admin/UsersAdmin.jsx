@@ -1,317 +1,411 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { usuarioService } from '../../services/UsuarioService';
 import { authService } from '../../services/AuthService';
+import { useAuth } from '../../context/AuthContext';
+import { normalizeRole, isAdminRole } from '../../utils/roles';
+
+// Normalizar estados de usuario
+const normalizeStatus = (status) => {
+    const value = String(status ?? '').trim().toLowerCase();
+
+    if (['activo', 'activado', 'activa'].includes(value)) {
+        return 'activo';
+    }
+
+    return value === 'inactive' ? 'inactivo' : value;
+};
+
+const isActiveStatus = (status) => {
+    return normalizeStatus(status) === 'activo';
+};
+
+// Evitar divisiones por cero
+const calculatePercentage = (value, total) => {
+    return total > 0
+        ? Math.round((value / total) * 100)
+        : 0;
+};
+
+// Etiqueta de estado
+const getStatusBadge = (estado) => {
+    const config = {
+        activo: {
+            class: 'bg-success',
+            text: 'Activo'
+        },
+        inactivo: {
+            class: 'bg-secondary',
+            text: 'Inactivo'
+        },
+        bloqueado: {
+            class: 'bg-danger',
+            text: 'Bloqueado'
+        }
+    };
+
+    const badgeConfig = config[normalizeStatus(estado)] || {
+        class: 'bg-secondary',
+        text: 'Desconocido'
+    };
+
+    return (
+        <span className={`badge ${badgeConfig.class}`}>
+            {badgeConfig.text}
+        </span>
+    );
+};
+
+// Etiqueta de rol
+const getRoleBadge = (rol) => {
+    const config = {
+        admin: {
+            class: 'bg-danger',
+            text: 'Administrador'
+        },
+        cliente: {
+            class: 'bg-primary',
+            text: 'Cliente'
+        },
+        moderador: {
+            class: 'bg-warning text-dark',
+            text: 'Moderador'
+        }
+    };
+
+    const badgeConfig = config[normalizeRole(rol)] || {
+        class: 'bg-secondary',
+        text: 'Desconocido'
+    };
+
+    return (
+        <span className={`badge ${badgeConfig.class}`}>
+            {badgeConfig.text}
+        </span>
+    );
+};
 
 export default function UsersAdmin() {
     const [users, setUsers] = useState([]);
-    const [filteredUsers, setFilteredUsers] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedRole, setSelectedRole] = useState('all');
     const [loading, setLoading] = useState(true);
+    const [processing, setProcessing] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
-    const [stats, setStats] = useState({
-        total: 0,
-        activos: 0,
-        admins: 0,
-        usuarios: 0,
-        inactivos: 0
-    });
-    const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
     const navigate = useNavigate();
+    const { user, logout } = useAuth();
 
-    // Verificar si es admin al cargar - CORREGIDO
-    useEffect(() => {
-        const checkAuth = async () => {
-            try {
-                setIsCheckingAuth(true);
-                console.log('🔐 Iniciando verificación de autenticación...');
-                
-                // Verificar autenticación
-                const isAuthenticated = authService.isAuthenticated();
-                console.log('🔍 Usuario autenticado:', isAuthenticated);
-                
-                if (!isAuthenticated) {
-                    console.log('❌ Usuario no autenticado, redirigiendo a login');
-                    navigate('/login');
-                    return;
-                }
-                
-                // Obtener usuario actual
-                const currentUser = authService.getCurrentUser();
-                console.log('👤 Usuario actual:', currentUser);
-                
-                // Verificar si es admin con más detalles
-                const isAdmin = authService.isAdmin();
-                console.log('🎯 ¿Es admin?', {
-                    isAdmin: isAdmin,
-                    userRole: currentUser?.rol || currentUser?.role || 'No definido',
-                    user: currentUser
-                });
-                
-                if (!isAdmin) {
-                    console.warn('⚠️ Usuario no es administrador:', currentUser);
-                    
-                    // Mostrar mensaje de error
-                    setError('❌ Acceso denegado. Solo los administradores pueden acceder a esta sección.');
-                    
-                    // Esperar 3 segundos antes de redirigir
-                    setTimeout(() => {
-                        console.log('↩️ Redirigiendo a página principal...');
-                        navigate('/');
-                    }, 3000);
-                    
-                    return;
-                }
-                
-                console.log('✅ Usuario es administrador, cargando usuarios...');
-                
-                // Si es admin, cargar usuarios
-                await cargarUsuarios();
-                
-            } catch (error) {
-                console.error('❌ Error al verificar autenticación:', error);
-                setError('Error al verificar permisos de administrador: ' + error.message);
-            } finally {
-                setIsCheckingAuth(false);
-            }
-        };
+    const currentUser = user || authService.getCurrentUser();
 
-        checkAuth();
-    }, [navigate]);
-
-    const cargarUsuarios = async () => {
+    // Cargar usuarios desde el backend
+    const cargarUsuarios = useCallback(async () => {
         try {
             setLoading(true);
             setError('');
-            console.log('🔵 Cargando usuarios desde el backend...');
-            
+
             const usuariosData = await usuarioService.obtenerUsuarios();
-            console.log('✅ Usuarios cargados exitosamente:', {
-                cantidad: usuariosData.length,
-                datos: usuariosData
-            });
-            
+
+            if (!Array.isArray(usuariosData)) {
+                throw new Error(
+                    'El servidor devolvió un formato de usuarios inválido'
+                );
+            }
+
             setUsers(usuariosData);
-            setFilteredUsers(usuariosData);
-            
-            // Calcular estadísticas
-            const total = usuariosData.length;
-            const activos = usuariosData.filter(u => u.estado === 'ACTIVO').length;
-            const admins = usuariosData.filter(u => u.rol === 'ADMIN').length;
-            const usuarios = usuariosData.filter(u => u.rol === 'USER').length;
-            
-            setStats({
-                total,
-                activos,
-                admins,
-                usuarios,
-                inactivos: total - activos
-            });
-            
-            console.log('📊 Estadísticas calculadas:', {
-                total,
-                activos,
-                admins,
-                usuarios,
-                inactivos: total - activos
-            });
-            
+
         } catch (err) {
-            console.error('❌ Error al cargar usuarios:', err);
-            setError(err.message || 'Error al cargar usuarios. Verifica la conexión con el servidor.');
+            setError(
+                err.message ||
+                'Error al cargar usuarios. Verifica la conexión con el servidor.'
+            );
+
             setUsers([]);
-            setFilteredUsers([]);
+
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
 
-    // Filtrar usuarios
+    // Carga inicial y validación de acceso
     useEffect(() => {
-        let filtered = users;
-        
-        if (searchTerm) {
-            const term = searchTerm.toLowerCase();
-            filtered = filtered.filter(user => 
-                (user.nombre && user.nombre.toLowerCase().includes(term)) ||
-                (user.email && user.email.toLowerCase().includes(term)) ||
-                (user.telefono && user.telefono.includes(term))
+        if (!authService.isAuthenticated()) {
+            navigate('/admin/login', { replace: true });
+            return;
+        }
+
+        if (!authService.isAdmin()) {
+            navigate('/', { replace: true });
+            return;
+        }
+
+        cargarUsuarios();
+
+    }, [navigate, cargarUsuarios]);
+
+    // Limpiar mensajes de éxito automáticamente
+    useEffect(() => {
+        if (!success) return;
+
+        const timeout = setTimeout(() => {
+            setSuccess('');
+        }, 3000);
+
+        return () => clearTimeout(timeout);
+
+    }, [success]);
+
+    // Estadísticas calculadas desde los usuarios
+    const stats = useMemo(() => {
+        const total = users.length;
+
+        const activos = users.filter(
+            u => isActiveStatus(u.estado)
+        ).length;
+
+        const admins = users.filter(
+            u => isAdminRole(u.rol)
+        ).length;
+
+        const usuarios = users.filter(
+            u => normalizeRole(u.rol) === 'cliente'
+        ).length;
+
+        const moderadores = users.filter(
+            u => normalizeRole(u.rol) === 'moderador'
+        ).length;
+
+        return {
+            total,
+            activos,
+            admins,
+            usuarios,
+            moderadores,
+            inactivos: total - activos
+        };
+
+    }, [users]);
+
+    // Filtrar usuarios por búsqueda y rol
+    const filteredUsers = useMemo(() => {
+        const term = searchTerm.trim().toLowerCase();
+
+        return users.filter(usuario => {
+            const matchesSearch =
+                !term ||
+                String(usuario.nombre ?? '')
+                    .toLowerCase()
+                    .includes(term) ||
+                String(usuario.email ?? '')
+                    .toLowerCase()
+                    .includes(term) ||
+                String(usuario.telefono ?? '')
+                    .includes(term);
+
+            const matchesRole =
+                selectedRole === 'all' ||
+                normalizeRole(usuario.rol) === selectedRole;
+
+            return matchesSearch && matchesRole;
+        });
+
+    }, [users, searchTerm, selectedRole]);
+
+    // Identificar al usuario de la sesión actual
+    const isCurrentUser = (usuario) => {
+        if (!currentUser) return false;
+
+        const sameId =
+            currentUser.id != null &&
+            usuario.id != null &&
+            String(currentUser.id) === String(usuario.id);
+
+        const sameEmail =
+            Boolean(currentUser.email && usuario.email) &&
+            currentUser.email.toLowerCase() ===
+                usuario.email.toLowerCase();
+
+        return sameId || sameEmail;
+    };
+
+    // Eliminar usuario
+    const handleEliminarUsuario = async (usuario) => {
+        if (processing) return;
+
+        if (isCurrentUser(usuario)) {
+            setError('No puedes eliminar tu propia cuenta.');
+            return;
+        }
+
+        if (isAdminRole(usuario.rol)) {
+            setError('No está permitido eliminar administradores.');
+            return;
+        }
+
+        const confirmed = window.confirm(
+            `¿Estás seguro de que quieres eliminar a ${usuario.nombre || usuario.email}?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setProcessing(true);
+            setError('');
+            setSuccess('');
+
+            await usuarioService.eliminarUsuario(usuario.id);
+
+            await cargarUsuarios();
+
+            setSuccess('Usuario eliminado correctamente.');
+
+        } catch (err) {
+            setError(err.message || 'Error al eliminar usuario.');
+
+        } finally {
+            setProcessing(false);
+        }
+    };
+
+    // Cambiar estado del usuario
+    const handleCambiarEstado = async (usuario) => {
+        if (processing) return;
+
+        if (isCurrentUser(usuario)) {
+            setError('No puedes modificar el estado de tu propia cuenta.');
+            return;
+        }
+
+        if (normalizeStatus(usuario.estado) === 'bloqueado') {
+            setError('Los usuarios bloqueados requieren una revisión específica.');
+            return;
+        }
+
+        if (
+            isAdminRole(usuario.rol) &&
+            isActiveStatus(usuario.estado) &&
+            users.filter(
+                u => isAdminRole(u.rol) && isActiveStatus(u.estado)
+            ).length <= 1
+        ) {
+            setError('No puedes desactivar al último administrador activo.');
+            return;
+        }
+
+        const nuevoEstado = isActiveStatus(usuario.estado)
+            ? 'INACTIVO'
+            : 'ACTIVO';
+
+        const confirmed = window.confirm(
+            `¿Deseas cambiar el estado de ${usuario.nombre || usuario.email} a ${nuevoEstado}?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setProcessing(true);
+            setError('');
+            setSuccess('');
+
+            await usuarioService.cambiarEstadoUsuario(
+                usuario.id,
+                nuevoEstado
             );
-        }
-        
-        if (selectedRole !== 'all') {
-            filtered = filtered.filter(user => user.rol === selectedRole);
-        }
-        
-        setFilteredUsers(filtered);
-    }, [searchTerm, selectedRole, users]);
 
-    const handleSearch = (e) => {
-        setSearchTerm(e.target.value);
-    };
-
-    const handleRoleFilter = (e) => {
-        setSelectedRole(e.target.value);
-    };
-
-    const handleEliminarUsuario = async (id) => {
-        if (window.confirm('¿Estás seguro de que quieres eliminar este usuario?')) {
-            try {
-                setError('');
-                console.log(`🗑️ Intentando eliminar usuario ID: ${id}`);
-                await usuarioService.eliminarUsuario(id);
-                setSuccess('✅ Usuario eliminado correctamente');
-                console.log(`✅ Usuario ${id} eliminado exitosamente`);
-                await cargarUsuarios();
-                
-                // Limpiar mensaje después de 3 segundos
-                setTimeout(() => setSuccess(''), 3000);
-            } catch (err) {
-                console.error(`❌ Error al eliminar usuario ${id}:`, err);
-                setError(err.message || 'Error al eliminar usuario');
-            }
-        }
-    };
-
-    const handleCambiarEstado = async (id, estadoActual) => {
-        try {
-            setError('');
-            const nuevoEstado = estadoActual === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
-            console.log(`🔄 Cambiando estado del usuario ${id} de ${estadoActual} a ${nuevoEstado}`);
-            
-            await usuarioService.cambiarEstadoUsuario(id, nuevoEstado);
-            setSuccess(`✅ Estado cambiado a ${nuevoEstado}`);
-            console.log(`✅ Estado de usuario ${id} actualizado exitosamente`);
-            
             await cargarUsuarios();
-            
-            // Limpiar mensaje después de 3 segundos
-            setTimeout(() => setSuccess(''), 3000);
+
+            setSuccess(`Estado cambiado a ${nuevoEstado.toLowerCase()}.`);
+
         } catch (err) {
-            console.error(`❌ Error al cambiar estado del usuario ${id}:`, err);
-            setError(err.message || 'Error al cambiar estado');
+            setError(err.message || 'Error al cambiar estado.');
+
+        } finally {
+            setProcessing(false);
         }
     };
 
-    const handleCambiarRol = async (id, rolActual) => {
+    // Cambiar rol del usuario
+    const handleCambiarRol = async (usuario) => {
+        if (processing) return;
+
+        if (isCurrentUser(usuario)) {
+            setError('No puedes modificar tu propio rol.');
+            return;
+        }
+
+        if (
+            isAdminRole(usuario.rol) &&
+            (
+                stats.admins <= 1 ||
+                (
+                    isActiveStatus(usuario.estado) &&
+                    users.filter(
+                        u => isAdminRole(u.rol) && isActiveStatus(u.estado)
+                    ).length <= 1
+                )
+            )
+        ) {
+            setError('No puedes quitar los permisos al último administrador disponible.');
+            return;
+        }
+
+        const nuevoRol = isAdminRole(usuario.rol)
+            ? 'cliente'
+            : 'admin';
+
+        const confirmed = window.confirm(
+            `¿Deseas cambiar el rol de ${usuario.nombre || usuario.email} a ${nuevoRol}?`
+        );
+
+        if (!confirmed) return;
+
         try {
+            setProcessing(true);
             setError('');
-            const nuevoRol = rolActual === 'ADMIN' ? 'USER' : 'ADMIN';
-            console.log(`🔄 Cambiando rol del usuario ${id} de ${rolActual} a ${nuevoRol}`);
-            
-            await usuarioService.cambiarRolUsuario(id, nuevoRol);
-            setSuccess(`✅ Rol cambiado a ${nuevoRol}`);
-            console.log(`✅ Rol de usuario ${id} actualizado exitosamente`);
-            
+            setSuccess('');
+
+            await usuarioService.cambiarRolUsuario(
+                usuario.id,
+                nuevoRol
+            );
+
             await cargarUsuarios();
-            
-            // Limpiar mensaje después de 3 segundos
-            setTimeout(() => setSuccess(''), 3000);
+
+            setSuccess(`Rol cambiado a ${nuevoRol}.`);
+
         } catch (err) {
-            console.error(`❌ Error al cambiar rol del usuario ${id}:`, err);
-            setError(err.message || 'Error al cambiar rol');
+            setError(err.message || 'Error al cambiar rol.');
+
+        } finally {
+            setProcessing(false);
         }
     };
 
-    const getStatusBadge = (estado) => {
-        const estadoLower = estado ? estado.toLowerCase() : 'inactivo';
-        
-        const config = {
-            activo: { class: 'bg-success', text: 'Activo' },
-            activado: { class: 'bg-success', text: 'Activo' },
-            activa: { class: 'bg-success', text: 'Activo' },
-            inactive: { class: 'bg-secondary', text: 'Inactivo' },
-            inactivo: { class: 'bg-secondary', text: 'Inactivo' },
-            bloqueado: { class: 'bg-danger', text: 'Bloqueado' }
-        };
-        
-        const badgeConfig = config[estadoLower] || config.inactivo;
-        return <span className={`badge ${badgeConfig.class}`}>{badgeConfig.text}</span>;
-    };
-
-    const getRoleBadge = (rol) => {
-        const rolLower = rol ? rol.toLowerCase() : 'user';
-        
-        const config = {
-            admin: { class: 'bg-danger', text: 'Administrador' },
-            user: { class: 'bg-primary', text: 'Usuario' },
-            usuario: { class: 'bg-primary', text: 'Usuario' }
-        };
-        
-        const badgeConfig = config[rolLower] || config.user;
-        return <span className={`badge ${badgeConfig.class}`}>{badgeConfig.text}</span>;
-    };
-
+    // Cerrar sesión mediante AuthContext
     const handleLogout = () => {
-        console.log('🚪 Cerrando sesión desde panel de administración...');
-        authService.logout();
-        navigate('/login');
+        logout();
+        navigate('/login', { replace: true });
     };
 
-    // Estado de carga para la verificación de autenticación
-    if (isCheckingAuth) {
+    // Pantalla de carga
+    if (loading) {
         return (
             <div className="container mt-5">
                 <div className="text-center">
-                    <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Verificando permisos...</span>
+                    <div
+                        className="spinner-border text-primary"
+                        role="status"
+                    >
+                        <span className="visually-hidden">
+                            Cargando...
+                        </span>
                     </div>
-                    <p className="mt-3">Verificando permisos de administrador...</p>
-                    <small className="text-muted">
-                        Por favor, espera mientras verificamos tus credenciales.
-                    </small>
-                </div>
-            </div>
-        );
-    }
 
-    // Si hay error de permisos, mostrar mensaje específico
-    if (error && (error.includes('Acceso denegado') || error.includes('Solo los administradores'))) {
-        return (
-            <div className="container mt-5">
-                <div className="alert alert-danger">
-                    <h4 className="alert-heading">❌ Acceso Denegado</h4>
-                    <p>{error}</p>
-                    <p className="mb-0">
-                        <strong>Usuario actual:</strong> {authService.getCurrentUser()?.nombre || 'No disponible'} ({authService.getCurrentUser()?.email || 'No disponible'})
+                    <p className="mt-3">
+                        Cargando usuarios...
                     </p>
-                    <p className="mb-3">
-                        <strong>Rol detectado:</strong> {authService.getCurrentUser()?.rol || authService.getCurrentUser()?.role || 'No definido'}
-                    </p>
-                    <div className="d-flex gap-2">
-                        <Link to="/" className="btn btn-primary">
-                            Volver al inicio
-                        </Link>
-                        <button 
-                            className="btn btn-outline-secondary"
-                            onClick={() => {
-                                console.log('📋 Información de debug:', {
-                                    localStorageUser: localStorage.getItem('user'),
-                                    isAuthenticated: authService.isAuthenticated(),
-                                    isAdmin: authService.isAdmin(),
-                                    user: authService.getCurrentUser()
-                                });
-                                alert('Información de debug en consola (F12 → Console)');
-                            }}
-                        >
-                            ℹ️ Ver información de debug
-                        </button>
-                    </div>
-                </div>
-            </div>
-        );
-    }
-
-    if (loading && !isCheckingAuth) {
-        return (
-            <div className="container mt-5">
-                <div className="text-center">
-                    <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Cargando...</span>
-                    </div>
-                    <p className="mt-3">Cargando usuarios...</p>
                 </div>
             </div>
         );
@@ -319,176 +413,265 @@ export default function UsersAdmin() {
 
     return (
         <div className="container mt-4">
+
             {/* Header */}
-            <div className="d-flex justify-content-between align-items-center mb-4">
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1>👥 Gestión de Usuarios</h1>
-                    <p className="text-muted">Administra los usuarios registrados en la plataforma</p>
+
+                    <p className="text-muted">
+                        Administra los usuarios registrados en la plataforma
+                    </p>
+
                     <small className="text-muted">
-                        Usuario actual: <strong>{authService.getCurrentUser()?.nombre || 'Admin'}</strong> 
-                        ({authService.getCurrentUser()?.email || 'admin@email.com'})
+                        Usuario actual:{' '}
+                        <strong>
+                            {currentUser?.nombre || 'Administrador'}
+                        </strong>
+
+                        {currentUser?.email && (
+                            <> ({currentUser.email})</>
+                        )}
                     </small>
                 </div>
+
                 <div className="d-flex gap-2">
-                    <Link to="/perfil" className="btn btn-outline-primary btn-sm">
+                    <Link
+                        to="/mi-cuenta"
+                        className="btn btn-outline-primary btn-sm"
+                    >
                         👤 Mi Perfil
                     </Link>
-                    <button className="btn btn-outline-danger btn-sm" onClick={handleLogout}>
+
+                    <button
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={handleLogout}
+                    >
                         🚪 Cerrar Sesión
                     </button>
                 </div>
             </div>
 
-            {/* Botón de debug (solo en desarrollo) */}
-            {process.env.NODE_ENV === 'development' && (
-                <div className="mb-3">
-                    <button 
-                        className="btn btn-sm btn-outline-info"
-                        onClick={() => {
-                            console.log('🐛 DEBUG - Información completa:', {
-                                user: authService.getCurrentUser(),
-                                isAdmin: authService.isAdmin(),
-                                localStorage: {
-                                    user: localStorage.getItem('user'),
-                                    token: localStorage.getItem('token')
-                                },
-                                usersData: users,
-                                stats: stats
-                            });
-                            alert('Información de debug enviada a consola (F12 → Console)');
-                        }}
-                    >
-                        🐛 Debug Info
-                    </button>
+            {/* Mensaje de error */}
+            {error && (
+                <div
+                    className="alert alert-danger alert-dismissible fade show"
+                    role="alert"
+                >
+                    <strong>❌ Error:</strong> {error}
+
+                    <button
+                        type="button"
+                        className="btn-close"
+                        aria-label="Cerrar mensaje"
+                        onClick={() => setError('')}
+                    />
                 </div>
             )}
 
-            {/* Mensajes de error/éxito */}
-            {error && !error.includes('Acceso denegado') && (
-                <div className="alert alert-danger alert-dismissible fade show" role="alert">
-                    <strong>❌ Error:</strong> {error}
-                    <button type="button" className="btn-close" onClick={() => setError('')}></button>
-                </div>
-            )}
-            
+            {/* Mensaje de éxito */}
             {success && (
-                <div className="alert alert-success alert-dismissible fade show" role="alert">
+                <div
+                    className="alert alert-success alert-dismissible fade show"
+                    role="alert"
+                >
                     <strong>✅ Éxito:</strong> {success}
-                    <button type="button" className="btn-close" onClick={() => setSuccess('')}></button>
+
+                    <button
+                        type="button"
+                        className="btn-close"
+                        aria-label="Cerrar mensaje"
+                        onClick={() => setSuccess('')}
+                    />
                 </div>
             )}
 
             {/* Estadísticas */}
-            <div className="row mb-4">
-                <div className="col-md-3">
-                    <div className="card text-white bg-primary">
+            <div className="row mb-4 g-3">
+
+                <div className="col-md-3 col-sm-6">
+                    <div className="card text-white bg-primary h-100">
                         <div className="card-body">
-                            <h5 className="card-title">Total Usuarios</h5>
-                            <h2 className="card-text">{stats.total}</h2>
-                            <small className="opacity-75">Usuarios en el sistema</small>
+                            <h5 className="card-title">
+                                Total Usuarios
+                            </h5>
+
+                            <h2 className="card-text">
+                                {stats.total}
+                            </h2>
+
+                            <small className="opacity-75">
+                                Usuarios en el sistema
+                            </small>
                         </div>
                     </div>
                 </div>
-                <div className="col-md-3">
-                    <div className="card text-white bg-success">
+
+                <div className="col-md-3 col-sm-6">
+                    <div className="card text-white bg-success h-100">
                         <div className="card-body">
-                            <h5 className="card-title">Usuarios Activos</h5>
-                            <h2 className="card-text">{stats.activos}</h2>
-                            <small className="opacity-75">{Math.round((stats.activos / stats.total) * 100)}% del total</small>
+                            <h5 className="card-title">
+                                Usuarios Activos
+                            </h5>
+
+                            <h2 className="card-text">
+                                {stats.activos}
+                            </h2>
+
+                            <small className="opacity-75">
+                                {calculatePercentage(
+                                    stats.activos,
+                                    stats.total
+                                )}% del total
+                            </small>
                         </div>
                     </div>
                 </div>
-                <div className="col-md-3">
-                    <div className="card text-white bg-info">
+
+                <div className="col-md-3 col-sm-6">
+                    <div className="card text-white bg-info h-100">
                         <div className="card-body">
-                            <h5 className="card-title">Administradores</h5>
-                            <h2 className="card-text">{stats.admins}</h2>
-                            <small className="opacity-75">{Math.round((stats.admins / stats.total) * 100)}% del total</small>
+                            <h5 className="card-title">
+                                Administradores
+                            </h5>
+
+                            <h2 className="card-text">
+                                {stats.admins}
+                            </h2>
+
+                            <small className="opacity-75">
+                                {calculatePercentage(
+                                    stats.admins,
+                                    stats.total
+                                )}% del total
+                            </small>
                         </div>
                     </div>
                 </div>
-                <div className="col-md-3">
-                    <div className="card text-white bg-warning">
+
+                <div className="col-md-3 col-sm-6">
+                    <div className="card text-dark bg-warning h-100">
                         <div className="card-body">
-                            <h5 className="card-title">Usuarios Normales</h5>
-                            <h2 className="card-text">{stats.usuarios}</h2>
-                            <small className="opacity-75">{Math.round((stats.usuarios / stats.total) * 100)}% del total</small>
+                            <h5 className="card-title">
+                                Clientes
+                            </h5>
+
+                            <h2 className="card-text">
+                                {stats.usuarios}
+                            </h2>
+
+                            <small className="opacity-75">
+                                {calculatePercentage(
+                                    stats.usuarios,
+                                    stats.total
+                                )}% del total
+                            </small>
                         </div>
                     </div>
                 </div>
+
             </div>
 
-            {/* Controles de búsqueda y filtro */}
+            {/* Controles de búsqueda y filtros */}
             <div className="card mb-4">
                 <div className="card-body">
                     <div className="row g-3">
+
                         <div className="col-md-8">
                             <div className="input-group">
-                                <span className="input-group-text">🔍</span>
+
+                                <span className="input-group-text">
+                                    🔍
+                                </span>
+
                                 <input
                                     type="text"
                                     className="form-control"
                                     placeholder="Buscar por nombre, email o teléfono..."
+                                    aria-label="Buscar usuarios"
                                     value={searchTerm}
-                                    onChange={handleSearch}
+                                    onChange={(e) => {
+                                        setSearchTerm(e.target.value);
+                                    }}
                                 />
+
                                 {searchTerm && (
-                                    <button 
-                                        className="btn btn-outline-secondary" 
+                                    <button
+                                        className="btn btn-outline-secondary"
                                         type="button"
                                         onClick={() => setSearchTerm('')}
                                     >
                                         ✕ Limpiar
                                     </button>
                                 )}
+
                             </div>
                         </div>
+
                         <div className="col-md-4">
-                            <select 
-                                className="form-select" 
-                                value={selectedRole} 
-                                onChange={handleRoleFilter}
+                            <select
+                                className="form-select"
+                                aria-label="Filtrar por rol"
+                                value={selectedRole}
+                                onChange={(e) => {
+                                    setSelectedRole(e.target.value);
+                                }}
                             >
-                                <option value="all">👥 Todos los roles</option>
-                                <option value="USER">👤 Usuarios</option>
-                                <option value="ADMIN">👑 Administradores</option>
+                                <option value="all">
+                                    👥 Todos los roles
+                                </option>
+
+                                <option value="cliente">
+                                    👤 Clientes
+                                </option>
+
+                                <option value="admin">
+                                    👑 Administradores
+                                </option>
+
+                                <option value="moderador">
+                                    🛡️ Moderadores
+                                </option>
                             </select>
                         </div>
+
                     </div>
                 </div>
             </div>
 
             {/* Tabla de usuarios */}
-            <div className="card">
+            <div className="card mb-4">
                 <div className="card-body">
-                    <div className="d-flex justify-content-between align-items-center mb-3">
+
+                    <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+
                         <h5 className="card-title mb-0">
                             👥 Usuarios ({filteredUsers.length} de {users.length})
                         </h5>
+
                         <div className="d-flex gap-2">
-                            <button 
+
+                            <button
                                 className="btn btn-outline-secondary btn-sm"
                                 onClick={cargarUsuarios}
-                                disabled={loading}
+                                disabled={loading || processing}
                             >
-                                {loading ? (
-                                    <>
-                                        <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                                        Actualizando...
-                                    </>
-                                ) : '🔄 Actualizar'}
+                                🔄 Actualizar
                             </button>
-                            <Link 
-                                to="/admin/dashboard" 
+
+                            <Link
+                                to="/admin/dashboard"
                                 className="btn btn-outline-primary btn-sm"
                             >
                                 ← Volver al Dashboard
                             </Link>
+
                         </div>
                     </div>
-                    
+
                     <div className="table-responsive">
-                        <table className="table table-striped table-hover">
+                        <table className="table table-striped table-hover align-middle">
+
                             <thead className="table-dark">
                                 <tr>
                                     <th>ID</th>
@@ -501,109 +684,236 @@ export default function UsersAdmin() {
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
+
                             <tbody>
+
                                 {filteredUsers.length === 0 ? (
                                     <tr>
-                                        <td colSpan="8" className="text-center py-4">
+                                        <td
+                                            colSpan="8"
+                                            className="text-center py-4"
+                                        >
                                             <div className="text-muted">
-                                                <i className="bi bi-people fs-1"></i>
-                                                <p className="mt-2 mb-0">No se encontraron usuarios</p>
-                                                {searchTerm && (
+
+                                                <i className="bi bi-people fs-1" />
+
+                                                <p className="mt-2 mb-0">
+                                                    {error
+                                                        ? 'No fue posible cargar los usuarios'
+                                                        : 'No se encontraron usuarios'}
+                                                </p>
+
+                                                {(searchTerm || selectedRole !== 'all') && (
                                                     <small>
-                                                        Intenta con otros términos de búsqueda o{" "}
-                                                        <button 
+                                                        <button
                                                             className="btn btn-link p-0"
-                                                            onClick={() => setSearchTerm('')}
+                                                            onClick={() => {
+                                                                setSearchTerm('');
+                                                                setSelectedRole('all');
+                                                            }}
                                                         >
-                                                            limpiar la búsqueda
+                                                            Limpiar filtros
                                                         </button>
                                                     </small>
                                                 )}
+
                                             </div>
                                         </td>
                                     </tr>
                                 ) : (
-                                    filteredUsers.map(user => (
-                                        <tr key={user.id}>
-                                            <td className="fw-bold">#{user.id}</td>
-                                            <td>
-                                                <div className="d-flex align-items-center">
-                                                    <div className="bg-primary rounded-circle d-flex align-items-center justify-content-center me-2" 
-                                                         style={{ width: '30px', height: '30px' }}>
-                                                        <span className="text-white fw-bold">
-                                                            {user.nombre ? user.nombre.charAt(0).toUpperCase() : 'U'}
-                                                        </span>
+                                    filteredUsers.map(usuario => {
+                                        const esAdmin = isAdminRole(usuario.rol);
+                                        const esActivo = isActiveStatus(usuario.estado);
+                                        const esUsuarioActual = isCurrentUser(usuario);
+
+                                        const esUltimoAdmin =
+                                            esAdmin && stats.admins <= 1;
+
+                                        const esUltimoAdminActivo =
+                                            esAdmin &&
+                                            esActivo &&
+                                            users.filter(
+                                                u =>
+                                                    isAdminRole(u.rol) &&
+                                                    isActiveStatus(u.estado)
+                                            ).length <= 1;
+
+                                        const esBloqueado =
+                                            normalizeStatus(usuario.estado) === 'bloqueado';
+
+                                        return (
+                                            <tr key={usuario.id}>
+
+                                                <td className="fw-bold">
+                                                    #{usuario.id}
+                                                </td>
+
+                                                {/* Nombre */}
+                                                <td>
+                                                    <div className="d-flex align-items-center">
+
+                                                        <div
+                                                            className="bg-primary rounded-circle d-flex align-items-center justify-content-center me-2 flex-shrink-0"
+                                                            style={{
+                                                                width: '30px',
+                                                                height: '30px'
+                                                            }}
+                                                        >
+                                                            <span className="text-white fw-bold">
+                                                                {usuario.nombre
+                                                                    ? usuario.nombre.charAt(0).toUpperCase()
+                                                                    : 'U'}
+                                                            </span>
+                                                        </div>
+
+                                                        <div>
+                                                            <div>
+                                                                {usuario.nombre || 'Sin nombre'}
+
+                                                                {esUsuarioActual && (
+                                                                    <span className="badge bg-secondary ms-2">
+                                                                        Tú
+                                                                    </span>
+                                                                )}
+                                                            </div>
+
+                                                            <small className="text-muted">
+                                                                {usuario.direccion || 'Sin dirección'}
+                                                            </small>
+                                                        </div>
+
                                                     </div>
-                                                    <div>
-                                                        <div>{user.nombre || 'Sin nombre'}</div>
-                                                        <small className="text-muted">{user.direccion || 'Sin dirección'}</small>
+                                                </td>
+
+                                                {/* Email */}
+                                                <td>
+                                                    {usuario.email || 'No especificado'}
+                                                </td>
+
+                                                {/* Teléfono */}
+                                                <td>
+                                                    {usuario.telefono || 'No especificado'}
+                                                </td>
+
+                                                {/* Rol */}
+                                                <td>
+                                                    <div className="d-flex align-items-center gap-2">
+
+                                                        {getRoleBadge(usuario.rol)}
+
+                                                        <button
+                                                            className="btn btn-sm btn-outline-secondary"
+                                                            onClick={() => {
+                                                                handleCambiarRol(usuario);
+                                                            }}
+                                                            title={
+                                                                esAdmin
+                                                                    ? 'Cambiar a cliente'
+                                                                    : 'Cambiar a administrador'
+                                                            }
+                                                            aria-label={
+                                                                esAdmin
+                                                                    ? 'Cambiar a cliente'
+                                                                    : 'Cambiar a administrador'
+                                                            }
+                                                            disabled={
+                                                                processing ||
+                                                                esUsuarioActual ||
+                                                                esUltimoAdmin ||
+                                                                esUltimoAdminActivo
+                                                            }
+                                                        >
+                                                            {esAdmin ? '⬇️' : '⬆️'}
+                                                        </button>
+
                                                     </div>
-                                                </div>
-                                            </td>
-                                            <td>{user.email}</td>
-                                            <td>{user.telefono || 'No especificado'}</td>
-                                            <td>
-                                                <div className="d-flex align-items-center gap-2">
-                                                    {getRoleBadge(user.rol)}
-                                                    <button 
-                                                        className="btn btn-sm btn-outline-secondary"
-                                                        onClick={() => handleCambiarRol(user.id, user.rol)}
-                                                        title={`Cambiar a ${user.rol === 'ADMIN' ? 'Usuario' : 'Administrador'}`}
-                                                        disabled={user.rol === 'ADMIN' && stats.admins <= 1} // No dejar sin admins
-                                                    >
-                                                        {user.rol === 'ADMIN' ? '⬇️' : '⬆️'}
-                                                    </button>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <div className="d-flex align-items-center gap-2">
-                                                    {getStatusBadge(user.estado)}
-                                                    <button 
-                                                        className={`btn btn-sm ${user.estado === 'ACTIVO' ? 'btn-outline-warning' : 'btn-outline-success'}`}
-                                                        onClick={() => handleCambiarEstado(user.id, user.estado)}
-                                                        title={user.estado === 'ACTIVO' ? 'Desactivar' : 'Activar'}
-                                                    >
-                                                        {user.estado === 'ACTIVO' ? '⏸️' : '▶️'}
-                                                    </button>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                {user.fechaRegistro ? 
-                                                    new Date(user.fechaRegistro).toLocaleDateString('es-ES', {
-                                                        year: 'numeric',
-                                                        month: 'long',
-                                                        day: 'numeric'
-                                                    }) : 
-                                                    'No disponible'
-                                                }
-                                            </td>
-                                            <td>
-                                                <div className="btn-group">
-                                                    <Link 
-                                                        to={`/admin/usuarios/${user.id}`}
-                                                        className="btn btn-info btn-sm"
-                                                        title="Ver detalles"
-                                                    >
-                                                        👁️
-                                                    </Link>
-                                                    <button 
-                                                        className="btn btn-danger btn-sm"
-                                                        onClick={() => handleEliminarUsuario(user.id)}
-                                                        title="Eliminar usuario"
-                                                        disabled={user.rol === 'ADMIN' && stats.admins <= 1}
-                                                    >
-                                                        🗑️
-                                                    </button>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                    ))
+                                                </td>
+
+                                                {/* Estado */}
+                                                <td>
+                                                    <div className="d-flex align-items-center gap-2">
+
+                                                        {getStatusBadge(usuario.estado)}
+
+                                                        <button
+                                                            className={`btn btn-sm ${
+                                                                esActivo
+                                                                    ? 'btn-outline-warning'
+                                                                    : 'btn-outline-success'
+                                                            }`}
+                                                            onClick={() => {
+                                                                handleCambiarEstado(usuario);
+                                                            }}
+                                                            title={
+                                                                esActivo
+                                                                    ? 'Desactivar usuario'
+                                                                    : 'Activar usuario'
+                                                            }
+                                                            aria-label={
+                                                                esActivo
+                                                                    ? 'Desactivar usuario'
+                                                                    : 'Activar usuario'
+                                                            }
+                                                            disabled={
+                                                                processing ||
+                                                                esUsuarioActual ||
+                                                                esUltimoAdminActivo ||
+                                                                esBloqueado
+                                                            }
+                                                        >
+                                                            {esActivo ? '⏸️' : '▶️'}
+                                                        </button>
+
+                                                    </div>
+                                                </td>
+
+                                                {/* Fecha de registro */}
+                                                <td>
+                                                    {usuario.fechaRegistro
+                                                        ? new Date(
+                                                            usuario.fechaRegistro
+                                                        ).toLocaleDateString('es-CL', {
+                                                            year: 'numeric',
+                                                            month: 'long',
+                                                            day: 'numeric'
+                                                        })
+                                                        : 'No disponible'}
+                                                </td>
+
+                                                {/* Acciones */}
+                                                <td>
+                                                    <div className="btn-group">
+
+                                                        <button
+                                                            className="btn btn-danger btn-sm"
+                                                            onClick={() => {
+                                                                handleEliminarUsuario(usuario);
+                                                            }}
+                                                            title="Eliminar usuario"
+                                                            aria-label="Eliminar usuario"
+                                                            disabled={
+                                                                processing ||
+                                                                esUsuarioActual ||
+                                                                esAdmin
+                                                            }
+                                                        >
+                                                            🗑️
+                                                        </button>
+
+                                                    </div>
+                                                </td>
+
+                                            </tr>
+                                        );
+                                    })
                                 )}
+
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div>
+
         </div>
     );
 }

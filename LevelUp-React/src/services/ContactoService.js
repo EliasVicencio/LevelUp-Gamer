@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE } from '../config/api';
+import { authService } from './AuthService';
 
 /**
  * Servicio para gestión de contactos
@@ -19,10 +20,10 @@ export const contactoService = {
   // Obtener todos los mensajes (Admin)
   getAllMensajes: async () => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = authService.getAuthToken();
       const response = await axios.get(`${API_BASE}/contacto`, {
         headers: {
-          'Authorization': token
+          'Authorization': `Bearer ${token}`
         }
       });
       return response.data;
@@ -35,10 +36,10 @@ export const contactoService = {
   // Obtener mensajes pendientes (Admin)
   getMensajesPendientes: async () => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = authService.getAuthToken();
       const response = await axios.get(`${API_BASE}/contacto/pendientes`, {
         headers: {
-          'Authorization': token
+          'Authorization': `Bearer ${token}`
         }
       });
       return response.data;
@@ -51,10 +52,10 @@ export const contactoService = {
   // Marcar mensaje como leído (Admin)
   marcarComoLeido: async (id) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = authService.getAuthToken();
       const response = await axios.put(`${API_BASE}/contacto/${id}/leido`, {}, {
         headers: {
-          'Authorization': token
+          'Authorization': `Bearer ${token}`
         }
       });
       return response.data;
@@ -67,10 +68,10 @@ export const contactoService = {
   // Marcar mensaje como respondido (Admin)
   marcarComoRespondido: async (id) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = authService.getAuthToken();
       const response = await axios.put(`${API_BASE}/contacto/${id}/respondido`, {}, {
         headers: {
-          'Authorization': token
+          'Authorization': `Bearer ${token}`
         }
       });
       return response.data;
@@ -83,10 +84,10 @@ export const contactoService = {
   // Eliminar mensaje (Admin)
   deleteMensaje: async (id) => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = authService.getAuthToken();
       await axios.delete(`${API_BASE}/contacto/${id}`, {
         headers: {
-          'Authorization': token
+          'Authorization': `Bearer ${token}`
         }
       });
     } catch (error) {
@@ -98,10 +99,10 @@ export const contactoService = {
   // Obtener estadísticas (Admin)
   getEstadisticas: async () => {
     try {
-      const token = localStorage.getItem('adminToken');
+      const token = authService.getAuthToken();
       const response = await axios.get(`${API_BASE}/contacto/estadisticas`, {
         headers: {
-          'Authorization': token
+          'Authorization': `Bearer ${token}`
         }
       });
       return response.data;

@@ -1,5 +1,6 @@
 import axios from "axios";
 import { API_BASE } from '../config/api';
+import { authService } from './AuthService';
 
 /**
  * Servicio para funcionalidades de administración
@@ -7,37 +8,22 @@ import { API_BASE } from '../config/api';
 export const adminService = {
   // Login de administrador
   adminLogin: async (email, password) => {
-    try {
-      const response = await axios.post(`${API_BASE}/admin/auth/login`, {
-        email,
-        password
-      });
-      
-      if (response.data.token) {
-        localStorage.setItem('adminToken', response.data.token);
-        localStorage.setItem('adminEmail', email);
-      }
-      
-      return response.data;
-    } catch (error) {
-      console.error('Error during admin login:', error);
-      throw new Error(error.response?.data || 'Error durante el login de administrador');
-    }
+    return authService.adminLogin(email, password);
   },
 
   // Verificar si es administrador
   isAdmin: () => {
-    return !!localStorage.getItem('adminToken');
+    return authService.isAdmin();
   },
 
   // Gestión de usuarios (Admin)
   usuarios: {
     getAll: async () => {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = authService.getAuthToken();
         const response = await axios.get(`${API_BASE}/admin/usuarios`, {
           headers: {
-            'Authorization': token
+            'Authorization': `Bearer ${token}`
           }
         });
         return response.data;
@@ -49,10 +35,10 @@ export const adminService = {
 
     getById: async (id) => {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = authService.getAuthToken();
         const response = await axios.get(`${API_BASE}/admin/usuarios/${id}`, {
           headers: {
-            'Authorization': token
+            'Authorization': `Bearer ${token}`
           }
         });
         return response.data;
@@ -64,10 +50,10 @@ export const adminService = {
 
     create: async (userData) => {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = authService.getAuthToken();
         const response = await axios.post(`${API_BASE}/admin/usuarios`, userData, {
           headers: {
-            'Authorization': token
+            'Authorization': `Bearer ${token}`
           }
         });
         return response.data;
@@ -79,10 +65,10 @@ export const adminService = {
 
     update: async (id, userData) => {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = authService.getAuthToken();
         const response = await axios.put(`${API_BASE}/admin/usuarios/${id}`, userData, {
           headers: {
-            'Authorization': token
+            'Authorization': `Bearer ${token}`
           }
         });
         return response.data;
@@ -94,10 +80,10 @@ export const adminService = {
 
     delete: async (id) => {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = authService.getAuthToken();
         await axios.delete(`${API_BASE}/admin/usuarios/${id}`, {
           headers: {
-            'Authorization': token
+            'Authorization': `Bearer ${token}`
           }
         });
       } catch (error) {
@@ -108,13 +94,13 @@ export const adminService = {
 
     changeStatus: async (id, estado) => {
       try {
-        const token = localStorage.getItem('adminToken');
-        const response = await axios.patch(`${API_BASE}/admin/usuarios/${id}/estado`, 
+        const token = authService.getAuthToken();
+        const response = await axios.patch(`${API_BASE}/admin/usuarios/${id}/estado`,
           { estado }, {
-            headers: {
-              'Authorization': token
-            }
-          });
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
         return response.data;
       } catch (error) {
         console.error('Error changing user status:', error);
@@ -124,13 +110,13 @@ export const adminService = {
 
     changeRole: async (id, rol) => {
       try {
-        const token = localStorage.getItem('adminToken');
-        const response = await axios.patch(`${API_BASE}/admin/usuarios/${id}/rol`, 
+        const token = authService.getAuthToken();
+        const response = await axios.patch(`${API_BASE}/admin/usuarios/${id}/rol`,
           { rol }, {
-            headers: {
-              'Authorization': token
-            }
-          });
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
         return response.data;
       } catch (error) {
         console.error('Error changing user role:', error);
@@ -140,10 +126,10 @@ export const adminService = {
 
     getStats: async () => {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = authService.getAuthToken();
         const response = await axios.get(`${API_BASE}/admin/usuarios/estadisticas`, {
           headers: {
-            'Authorization': token
+            'Authorization': `Bearer ${token}`
           }
         });
         return response.data;
@@ -168,10 +154,10 @@ export const adminService = {
 
     create: async (producto) => {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = authService.getAuthToken();
         const response = await axios.post(`${API_BASE}/productos`, producto, {
           headers: {
-            'Authorization': token
+            'Authorization': `Bearer ${token}`
           }
         });
         return response.data;
@@ -183,10 +169,10 @@ export const adminService = {
 
     update: async (id, producto) => {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = authService.getAuthToken();
         const response = await axios.put(`${API_BASE}/productos/${id}`, producto, {
           headers: {
-            'Authorization': token
+            'Authorization': `Bearer ${token}`
           }
         });
         return response.data;
@@ -198,10 +184,10 @@ export const adminService = {
 
     delete: async (id) => {
       try {
-        const token = localStorage.getItem('adminToken');
+        const token = authService.getAuthToken();
         await axios.delete(`${API_BASE}/productos/${id}`, {
           headers: {
-            'Authorization': token
+            'Authorization': `Bearer ${token}`
           }
         });
       } catch (error) {

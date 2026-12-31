@@ -1,138 +1,258 @@
-import React, { useEffect } from 'react';
+
+import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { authService } from '../../services/AuthService';
+import { useAuth } from '../../context/AuthContext';
+import { normalizeRole } from '../../utils/roles';
+
+const modules = [
+    {
+        title: '📦 Gestión de Productos',
+        description: 'Administra el inventario de productos, precios y categorías.',
+        color: 'primary',
+        route: '/admin/productos',
+        button: 'Gestionar Productos'
+    },
+    {
+        title: '👥 Gestión de Usuarios',
+        description: 'Administra usuarios, roles y permisos del sistema.',
+        color: 'success',
+        route: '/admin/usuarios',
+        button: 'Gestionar Usuarios'
+    },
+    {
+        title: '📋 Gestión de Pedidos',
+        description: 'Consulta y administra los pedidos de los clientes.',
+        color: 'primary',
+        pending: true
+    },
+    {
+        title: '💳 Gestión de Pagos',
+        description: 'Consulta las transacciones y los estados de pago.',
+        color: 'secondary',
+        pending: true
+    },
+    {
+        title: '📬 Mensajes de Contacto',
+        description: 'Gestiona los mensajes recibidos de los clientes.',
+        color: 'info',
+        pending: true
+    },
+    {
+        title: '📈 Estadísticas',
+        description: 'Visualiza reportes y métricas de tu tienda.',
+        color: 'warning',
+        pending: true
+    },
+    {
+        title: '👤 Mi Perfil',
+        description: 'Actualiza tu información personal y contraseña.',
+        color: 'secondary',
+        route: '/mi-cuenta',
+        button: 'Ver Perfil'
+    }
+];
+
+const formatDate = (value, includeTime = false) => {
+    if (!value) return 'No disponible';
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return 'No disponible';
+    }
+
+    return includeTime
+        ? date.toLocaleString('es-CL')
+        : date.toLocaleDateString('es-CL');
+};
 
 export default function DashboardAdmin() {
     const navigate = useNavigate();
-    const currentUser = authService.getCurrentUser();
-
-    useEffect(() => {
-        // Verificar que el usuario sea admin
-        if (!authService.isAuthenticated()) {
-            navigate('/login');
-            return;
-        }
-        
-        if (!authService.isAdmin()) {
-            console.warn('⚠️ Usuario no es administrador, redirigiendo...');
-            navigate('/');
-        }
-    }, [navigate]);
+    const { user: currentUser, logout } = useAuth();
 
     const handleLogout = () => {
-        authService.logout();
-        navigate('/login');
+        logout();
+        navigate('/admin/login', { replace: true });
     };
 
     if (!currentUser) {
         return (
             <div className="container mt-5">
                 <div className="text-center">
-                    <div className="spinner-border text-primary" role="status">
-                        <span className="visually-hidden">Cargando...</span>
+                    <div
+                        className="spinner-border text-primary"
+                        role="status"
+                    >
+                        <span className="visually-hidden">
+                            Cargando...
+                        </span>
                     </div>
-                    <p className="mt-3">Verificando permisos...</p>
+
+                    <p className="mt-3">
+                        Cargando información del usuario...
+                    </p>
                 </div>
             </div>
         );
     }
 
+    const estado = String(currentUser.estado ?? '')
+        .trim()
+        .toLowerCase();
+
+    const esActivo = ['activo', 'activado', 'activa']
+        .includes(estado);
+
     return (
-        <div className="container mt-4">
-            <div className="d-flex justify-content-between align-items-center mb-4">
+        <div className="container mt-4 mb-5">
+
+            {/* Encabezado */}
+            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
                     <h1>📊 Panel de Administración</h1>
-                    <p className="text-muted">Bienvenido, <strong>{currentUser.nombre}</strong></p>
+
+                    <p className="text-muted mb-0">
+                        Bienvenido,{' '}
+                        <strong>
+                            {currentUser.nombre || 'Administrador'}
+                        </strong>
+                    </p>
                 </div>
-                <div>
-                    <span className="me-3">Rol: <span className="badge bg-danger">ADMIN</span></span>
-                    <button className="btn btn-outline-danger btn-sm" onClick={handleLogout}>
+
+                <div className="d-flex align-items-center gap-3">
+                    <span className="badge bg-danger">
+                        ADMINISTRADOR
+                    </span>
+
+                    <button
+                        className="btn btn-outline-danger btn-sm"
+                        onClick={handleLogout}
+                    >
                         🚪 Cerrar Sesión
                     </button>
                 </div>
             </div>
 
-            <div className="row">
-                <div className="col-md-4 mb-4">
-                    <div className="card text-white bg-primary">
-                        <div className="card-body">
-                            <h5 className="card-title">📦 Gestión de Productos</h5>
-                            <p className="card-text">Administra el inventario de productos, precios y categorías.</p>
-                            <Link to="/admin/productos" className="btn btn-light">
-                                Gestionar Productos
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+            {/* Módulos administrativos */}
+            <div className="row g-4">
 
-                <div className="col-md-4 mb-4">
-                    <div className="card text-white bg-success">
-                        <div className="card-body">
-                            <h5 className="card-title">👥 Gestión de Usuarios</h5>
-                            <p className="card-text">Administra usuarios, roles y permisos del sistema.</p>
-                            <Link to="/admin/usuarios" className="btn btn-light">
-                                Gestionar Usuarios
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+                {modules.map(module => (
+                    <div
+                        key={module.title}
+                        className="col-lg-4 col-md-6"
+                    >
+                        <div
+                            className={`card h-100 shadow-sm bg-${module.color} ${
+                                module.color === 'warning'
+                                    ? 'text-dark'
+                                    : 'text-white'
+                            }`}
+                        >
+                            <div className="card-body d-flex flex-column">
 
-                <div className="col-md-4 mb-4">
-                    <div className="card text-white bg-info">
-                        <div className="card-body">
-                            <h5 className="card-title">📬 Mensajes de Contacto</h5>
-                            <p className="card-text">Gestiona los mensajes recibidos de los clientes.</p>
-                            <Link to="/admin/contactos" className="btn btn-light">
-                                Ver Mensajes
-                            </Link>
+                                <h5 className="card-title">
+                                    {module.title}
+                                </h5>
+
+                                <p className="card-text flex-grow-1">
+                                    {module.description}
+                                </p>
+
+                                {module.pending ? (
+                                    <div>
+                                        <button
+                                            type="button"
+                                            className="btn btn-light"
+                                            disabled
+                                        >
+                                            Próximamente
+                                        </button>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <Link
+                                            to={module.route}
+                                            className="btn btn-light"
+                                        >
+                                            {module.button}
+                                        </Link>
+                                    </div>
+                                )}
+
+                            </div>
                         </div>
                     </div>
-                </div>
+                ))}
+
             </div>
 
-            <div className="row">
-                <div className="col-md-6 mb-4">
-                    <div className="card text-white bg-warning">
-                        <div className="card-body">
-                            <h5 className="card-title">📈 Estadísticas</h5>
-                            <p className="card-text">Visualiza reportes y métricas de tu tienda.</p>
-                            <Link to="/admin/estadisticas" className="btn btn-light">
-                                Ver Estadísticas
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="col-md-6 mb-4">
-                    <div className="card text-white bg-secondary">
-                        <div className="card-body">
-                            <h5 className="card-title">👤 Mi Perfil</h5>
-                            <p className="card-text">Actualiza tu información personal y contraseña.</p>
-                            <Link to="/perfil" className="btn btn-light">
-                                Ver Perfil
-                            </Link>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="card mt-4">
+            {/* Información del sistema */}
+            <div className="card mt-4 shadow-sm">
                 <div className="card-body">
-                    <h5>📋 Información del Sistema</h5>
+
+                    <h5 className="mb-4">
+                        📋 Información del Sistema
+                    </h5>
+
                     <div className="row">
+
                         <div className="col-md-6">
-                            <p><strong>Usuario:</strong> {currentUser.nombre}</p>
-                            <p><strong>Email:</strong> {currentUser.email}</p>
-                            <p><strong>Rol:</strong> <span className="badge bg-success">{currentUser.rol}</span></p>
+                            <p>
+                                <strong>Usuario:</strong>{' '}
+                                {currentUser.nombre || 'No disponible'}
+                            </p>
+
+                            <p>
+                                <strong>Email:</strong>{' '}
+                                {currentUser.email || 'No disponible'}
+                            </p>
+
+                            <p>
+                                <strong>Rol:</strong>{' '}
+
+                                <span className="badge bg-danger">
+                                    {normalizeRole(currentUser.rol) === 'admin'
+                                        ? 'Administrador'
+                                        : normalizeRole(currentUser.rol)}
+                                </span>
+                            </p>
                         </div>
+
                         <div className="col-md-6">
-                            <p><strong>Estado:</strong> <span className="badge bg-success">{currentUser.estado}</span></p>
-                            <p><strong>Fecha de Registro:</strong> {new Date(currentUser.fechaRegistro).toLocaleDateString()}</p>
-                            <p><strong>Último Acceso:</strong> {currentUser.ultimoAcceso ? new Date(currentUser.ultimoAcceso).toLocaleString() : 'No disponible'}</p>
+                            <p>
+                                <strong>Estado:</strong>{' '}
+
+                                <span
+                                    className={`badge ${
+                                        esActivo
+                                            ? 'bg-success'
+                                            : 'bg-secondary'
+                                    }`}
+                                >
+                                    {esActivo
+                                        ? 'Activo'
+                                        : estado || 'No disponible'}
+                                </span>
+                            </p>
+
+                            <p>
+                                <strong>Fecha de Registro:</strong>{' '}
+                                {formatDate(currentUser.fechaRegistro)}
+                            </p>
+
+                            <p>
+                                <strong>Último Acceso:</strong>{' '}
+                                {formatDate(
+                                    currentUser.ultimoAcceso,
+                                    true
+                                )}
+                            </p>
                         </div>
+
                     </div>
                 </div>
             </div>
+
         </div>
     );
 }
