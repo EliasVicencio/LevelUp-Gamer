@@ -1,0 +1,266 @@
+/* LEVELUP GAMER 2.0 - ADMIN USERS */
+
+/* SECURITY NOTICE */
+
+.lu-admin-users-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-primary-soft);
+}
+
+.lu-admin-users-notice > svg {
+    flex-shrink: 0;
+    color: var(--lu-primary);
+}
+
+.lu-admin-users-notice strong {
+    color: var(--lu-primary);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.lu-admin-users-notice p {
+    margin: 6px 0 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+/* USERS TABLE */
+
+.lu-admin-users-list {
+    min-width: 0;
+}
+
+.lu-admin-users-table-wrap {
+    margin-top: 8px;
+}
+
+.lu-admin .lu-admin-users-table {
+    min-width: 1040px;
+}
+
+.lu-admin .lu-admin-users-table td {
+    padding-block: 18px;
+}
+
+/* USER IDENTITY */
+
+.lu-admin-users-identity {
+    display: flex;
+    align-items: center;
+    min-width: 170px;
+    gap: 12px;
+}
+
+.lu-admin .lu-admin-users-row-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(0, 255, 136, 0.25);
+    border-radius: 50%;
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+    font-size: 0.85rem;
+    font-weight: 800;
+}
+
+.lu-admin-users-identity-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 5px;
+}
+
+.lu-admin-users-identity-text strong {
+    color: var(--lu-text);
+    font-size: 0.85rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.lu-admin-users-identity-text small {
+    color: var(--lu-text-muted);
+    font-size: 0.7rem;
+}
+
+.lu-admin-users-self {
+    display: inline-flex;
+    padding: 3px 8px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-full);
+    background: var(--lu-surface);
+    color: var(--lu-text-secondary);
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+/* CONTACT INFORMATION */
+
+.lu-admin-users-contact {
+    display: flex;
+    flex-direction: column;
+    min-width: 180px;
+    max-width: 260px;
+    gap: 5px;
+}
+
+.lu-admin-users-contact strong {
+    color: var(--lu-text);
+    font-size: 0.8rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+.lu-admin-users-contact small {
+    color: var(--lu-text-muted);
+    font-size: 0.72rem;
+    overflow-wrap: anywhere;
+}
+
+.lu-admin-users-date {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ROLE AND STATUS LABELS */
+
+.lu-admin-user-role,
+.lu-admin-user-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-full);
+    background: var(--lu-surface);
+    color: var(--lu-text-secondary);
+    font-size: 0.68rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.lu-admin-user-role.admin {
+    border-color: rgba(167, 139, 250, 0.3);
+    background: rgba(167, 139, 250, 0.1);
+    color: #c4b5fd;
+}
+
+.lu-admin-user-role.cliente {
+    border-color: rgba(56, 189, 248, 0.25);
+    background: rgba(56, 189, 248, 0.08);
+    color: #7dd3fc;
+}
+
+.lu-admin-user-role.moderador {
+    border-color: rgba(255, 167, 38, 0.25);
+    background: rgba(255, 167, 38, 0.08);
+    color: var(--lu-warning);
+}
+
+.lu-admin-user-status-dot {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.lu-admin-user-status.activo {
+    border-color: rgba(0, 255, 136, 0.25);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-admin-user-status.inactivo {
+    border-color: var(--lu-border);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text-muted);
+}
+
+.lu-admin-user-status.bloqueado {
+    border-color: rgba(255, 107, 107, 0.25);
+    background: rgba(255, 107, 107, 0.08);
+    color: var(--lu-danger);
+}
+
+/* USER ACTIONS */
+
+.lu-admin-users-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    min-width: 190px;
+    max-width: 280px;
+    gap: 8px;
+}
+
+.lu-admin .lu-admin-users-actions
+.lu-admin-inventory-action {
+    min-height: 36px;
+    padding: 8px 10px;
+    font-size: 0.7rem;
+}
+
+.lu-admin .lu-admin-users-warning {
+    border-color: rgba(255, 167, 38, 0.3);
+    color: var(--lu-warning);
+}
+
+.lu-admin .lu-admin-users-warning:hover {
+    background: rgba(255, 167, 38, 0.1);
+}
+
+.lu-admin-users-protected {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-surface);
+    color: var(--lu-text-secondary);
+    font-size: 0.72rem;
+    font-weight: 600;
+}
+
+.lu-admin-users-protected svg {
+    flex-shrink: 0;
+    color: var(--lu-primary);
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    .lu-admin-users-list {
+        padding: 16px;
+    }
+
+    .lu-admin-users-notice {
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .lu-admin-users-notice > svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .lu-admin .lu-admin-users-actions
+    .lu-admin-inventory-action {
+        min-height: 44px;
+    }
+
+    .lu-admin .lu-admin-users-row-avatar {
+        width: 38px;
+        height: 38px;
+    }
+}

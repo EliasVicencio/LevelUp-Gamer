@@ -1,0 +1,702 @@
+/* LEVELUP GAMER 2.0 - ACCOUNT */
+
+main.lu-page.lu-account {
+    padding-block: 40px 64px;
+    color-scheme: dark;
+}
+
+/* PAGE HEADING */
+
+.lu-account-heading {
+    margin-bottom: 32px;
+}
+
+.lu-account-heading h1 {
+    margin: 8px 0 12px;
+    color: var(--lu-text);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+}
+
+.lu-account-heading p {
+    margin: 0;
+    color: var(--lu-text-muted);
+}
+
+/* LAYOUT */
+
+.lu-account-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.lu-account-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 24px;
+}
+
+/* SIDEBAR */
+
+.lu-account-sidebar {
+    position: sticky;
+    top: calc(var(--lu-navbar-height) + 24px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 6px;
+    padding: 18px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-surface);
+}
+
+.lu-account-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 8px 24px;
+    text-align: center;
+}
+
+.lu-account .lu-profile-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    border: 1px solid var(--lu-primary);
+    border-radius: 50%;
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.lu-account-identity-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    gap: 4px;
+    overflow-wrap: anywhere;
+}
+
+.lu-account-identity-text strong {
+    color: var(--lu-text);
+    font-size: 1rem;
+}
+
+.lu-account-identity-text span {
+    color: var(--lu-text-muted);
+    font-size: 0.75rem;
+}
+
+.lu-account-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.lu-account .lu-account-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: var(--lu-radius-sm);
+    background: transparent;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--lu-transition);
+}
+
+.lu-account-nav-link svg {
+    flex-shrink: 0;
+}
+
+.lu-account-nav-link span {
+    flex: 1;
+    min-width: 0;
+}
+
+.lu-account .lu-account-nav-link.active {
+    border-color: rgba(0, 255, 136, 0.2);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+    font-weight: 700;
+}
+
+.lu-account .lu-account-nav-link:hover {
+    background: var(--lu-surface-hover);
+}
+
+.lu-account-sidebar-divider {
+    height: 1px;
+    margin: 12px 0;
+    background: var(--lu-border);
+}
+
+.lu-account .lu-account-logout {
+    color: var(--lu-danger);
+}
+
+.lu-account .lu-account-logout:hover {
+    background: rgba(255, 107, 107, 0.08);
+}
+
+/* WELCOME */
+
+.lu-account-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-width: 0;
+    padding: clamp(24px, 4vw, 36px);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: var(--lu-radius-lg);
+    background: linear-gradient(120deg,
+            #12382b,
+            #17242c 55%,
+            var(--lu-surface));
+}
+
+.lu-account-welcome h2 {
+    margin: 8px 0;
+    color: var(--lu-text);
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.lu-account-welcome p {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.9rem;
+}
+
+.lu-account-welcome-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 84px;
+    height: 84px;
+    border: 1px solid rgba(0, 255, 136, 0.25);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+/* QUICK LINKS */
+
+.lu-account-quick-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.lu-account .lu-account-quick-link {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 10px;
+    padding: 20px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-surface);
+    color: var(--lu-text);
+    text-decoration: none;
+    transition:
+        border-color var(--lu-transition),
+        background var(--lu-transition);
+}
+
+.lu-account-quick-link svg {
+    color: var(--lu-primary);
+}
+
+.lu-account-quick-link strong {
+    font-size: 0.9rem;
+}
+
+.lu-account-quick-link span {
+    color: var(--lu-text-muted);
+    font-size: 0.75rem;
+}
+
+.lu-account .lu-account-quick-link:hover {
+    border-color: var(--lu-primary);
+    background: var(--lu-surface-hover);
+}
+
+/* PANELS */
+
+.lu-account-panel {
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-surface);
+}
+
+.lu-account-panel-heading {
+    margin-bottom: 24px;
+}
+
+.lu-account-panel-heading h2 {
+    margin: 0 0 8px;
+    color: var(--lu-text);
+    font-size: 1.25rem;
+    font-weight: 750;
+}
+
+.lu-account-panel-heading p {
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.85rem;
+}
+
+/* ACCOUNT DETAILS */
+
+.lu-account-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+}
+
+.lu-account-details>div {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-bg-secondary);
+}
+
+.lu-account-details dt {
+    margin-bottom: 8px;
+    color: var(--lu-text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.lu-account-details dd {
+    margin: 0;
+    color: var(--lu-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.lu-account-status {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-full);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text-secondary);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.lu-account-status.success {
+    border-color: rgba(0, 255, 136, 0.25);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+/* PROFILE FORM */
+
+.lu-account form.lu-account-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.lu-account-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px;
+}
+
+.lu-account-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+.lu-account-field.full {
+    grid-column: 1 / -1;
+}
+
+.lu-account .lu-account-field label {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.lu-account .lu-account-field .lu-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.lu-account .lu-account-field .lu-input:focus {
+    border-color: var(--lu-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--lu-primary-soft);
+}
+
+.lu-account .lu-input::placeholder {
+    color: var(--lu-text-muted);
+}
+
+.lu-account .lu-input[readonly] {
+    background: var(--lu-bg);
+    color: var(--lu-text-muted);
+}
+
+.lu-account textarea.lu-input {
+    min-height: 90px;
+    resize: vertical;
+}
+
+.lu-account-field small {
+    color: var(--lu-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.5;
+}
+
+.lu-account-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* NOTICES */
+
+.lu-account-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: var(--lu-radius-sm);
+    background: rgba(56, 189, 248, 0.06);
+    color: var(--lu-info);
+}
+
+.lu-account-panel>.lu-account-notice {
+    margin-bottom: 24px;
+}
+
+.lu-account-notice svg {
+    flex-shrink: 0;
+}
+
+.lu-account-notice p {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.lu-account-message {
+    padding: 14px 16px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.lu-account-message.success {
+    border-color: rgba(0, 255, 136, 0.25);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-account-message.error {
+    border-color: rgba(255, 107, 107, 0.25);
+    background: rgba(255, 107, 107, 0.08);
+    color: var(--lu-danger);
+}
+
+/* SETTINGS */
+
+.lu-account-setting {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--lu-border);
+}
+
+.lu-account-setting:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.lu-account-setting-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-account-setting-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.lu-account-setting-text h3 {
+    margin: 0 0 6px;
+    color: var(--lu-text);
+    font-size: 0.95rem;
+    font-weight: 650;
+}
+
+.lu-account-setting-text p {
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+/* PENDING FEATURES */
+
+.lu-account-pending {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 440px;
+    gap: 18px;
+    text-align: center;
+}
+
+.lu-account-pending-icon {
+    display: grid;
+    place-items: center;
+    width: 92px;
+    height: 92px;
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-account-pending h2 {
+    margin: 0;
+    color: var(--lu-text);
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+    font-weight: 750;
+}
+
+.lu-account-pending p {
+    max-width: 460px;
+    margin: 0 0 8px;
+    color: var(--lu-text-muted);
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+/* ACCESSIBILITY */
+
+.lu-account a:focus-visible,
+.lu-account button:focus-visible {
+    outline: 2px solid var(--lu-primary);
+    outline-offset: 3px;
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) {
+    .lu-account-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-account-sidebar {
+        position: static;
+    }
+
+    .lu-account-identity {
+        flex-direction: row;
+        padding: 8px 8px 18px;
+        text-align: left;
+    }
+
+    .lu-account .lu-profile-avatar {
+        width: 56px;
+        height: 56px;
+        font-size: 1.2rem;
+    }
+
+    .lu-account-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    main.lu-page.lu-account {
+        padding-block: 24px 32px;
+    }
+
+    .lu-account-heading {
+        margin-bottom: 24px;
+    }
+
+    .lu-account-layout,
+    .lu-account-content {
+        gap: 18px;
+    }
+
+    .lu-account-sidebar {
+        padding: 14px;
+    }
+
+    .lu-account .lu-account-nav-link {
+        gap: 8px;
+        padding: 10px;
+        font-size: 0.8rem;
+    }
+
+    .lu-account-nav-link>svg:last-child:not(:first-child) {
+        display: none;
+    }
+
+    .lu-account-welcome {
+        padding: 22px;
+    }
+
+    .lu-account-welcome-icon {
+        width: 56px;
+        height: 56px;
+    }
+
+    .lu-account-welcome-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .lu-account-quick-links {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .lu-account-quick-link:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .lu-account .lu-account-quick-link {
+        padding: 16px;
+    }
+
+    .lu-account-panel {
+        padding: 20px;
+    }
+
+    .lu-account-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .lu-account-details {
+        gap: 12px;
+    }
+
+    .lu-account-details>div {
+        padding: 12px;
+    }
+
+    .lu-account-actions {
+        flex-direction: column;
+    }
+
+    .lu-account-actions>* {
+        width: 100%;
+    }
+
+    .lu-account-setting {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .lu-account-setting-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .lu-account-setting>.lu-btn,
+    .lu-account-setting>.lu-account-status {
+        grid-column: 2;
+        justify-self: start;
+    }
+
+    .lu-account-pending {
+        min-height: 340px;
+    }
+}
+
+@media (max-width: 359px) {
+
+    .lu-account-nav,
+    .lu-account-details,
+    .lu-account-quick-links {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-account-welcome-icon {
+        display: none;
+    }
+}

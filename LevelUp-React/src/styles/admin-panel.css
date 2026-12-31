@@ -1,0 +1,584 @@
+/* LEVELUP GAMER 2.0 - ADMIN PANEL */
+
+main.lu-page.lu-admin {
+    padding-block: 32px 64px;
+    color-scheme: dark;
+}
+
+/* LAYOUT */
+
+.lu-admin-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.lu-admin-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 24px;
+}
+
+/* SIDEBAR */
+
+.lu-admin-sidebar {
+    position: sticky;
+    top: calc(var(--lu-navbar-height) + 24px);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 6px;
+    padding: 18px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-bg-secondary);
+}
+
+.lu-admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+}
+
+.lu-admin-brand-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    border: 1px solid rgba(0, 255, 136, 0.25);
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-admin-brand > div:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.lu-admin-brand strong {
+    color: var(--lu-text);
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.lu-admin-brand strong span {
+    color: var(--lu-primary);
+}
+
+.lu-admin-brand small {
+    color: var(--lu-text-muted);
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+}
+
+.lu-admin-divider {
+    height: 1px;
+    margin: 12px 0;
+    background: var(--lu-border);
+}
+
+.lu-admin-nav-title {
+    padding: 6px 12px;
+    color: var(--lu-text-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.lu-admin .lu-admin-navigation {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.lu-admin .lu-admin-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    margin: 0;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: var(--lu-radius-sm);
+    background: transparent;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--lu-transition);
+}
+
+.lu-admin-nav-link svg {
+    flex-shrink: 0;
+}
+
+.lu-admin-nav-link span {
+    flex: 1;
+    min-width: 0;
+}
+
+.lu-admin .lu-admin-nav-link.active {
+    border-color: rgba(0, 255, 136, 0.2);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+    font-weight: 700;
+}
+
+.lu-admin .lu-admin-nav-link:hover {
+    background: var(--lu-surface-hover);
+}
+
+.lu-admin .lu-admin-logout {
+    color: var(--lu-danger);
+}
+
+.lu-admin .lu-admin-logout:hover {
+    background: rgba(255, 107, 107, 0.08);
+}
+
+/* ADMIN IDENTITY */
+
+.lu-admin-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 8px;
+}
+
+.lu-admin .lu-admin-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(0, 255, 136, 0.25);
+    border-radius: 50%;
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.lu-admin-identity-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+    overflow-wrap: anywhere;
+}
+
+.lu-admin-identity-text strong {
+    color: var(--lu-text);
+    font-size: 0.85rem;
+}
+
+.lu-admin-identity-text small {
+    color: var(--lu-text-muted);
+    font-size: 0.7rem;
+}
+
+/* PAGE HEADING */
+
+.lu-admin-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.lu-admin-heading h1 {
+    margin: 8px 0 10px;
+    color: var(--lu-text);
+    font-size: clamp(1.8rem, 3.5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -1px;
+}
+
+.lu-admin-heading p {
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.9rem;
+}
+
+.lu-admin-heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* WELCOME */
+
+.lu-admin-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 20px;
+    padding: clamp(24px, 4vw, 36px);
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: var(--lu-radius-lg);
+    background: linear-gradient(
+        120deg,
+        #12382b,
+        #17242c 55%,
+        var(--lu-surface)
+    );
+}
+
+.lu-admin-welcome h2 {
+    margin: 10px 0;
+    color: var(--lu-text);
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.lu-admin-welcome p {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.9rem;
+}
+
+.lu-admin-welcome-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 84px;
+    height: 84px;
+    border: 1px solid rgba(0, 255, 136, 0.25);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+/* SECTION HEADINGS */
+
+.lu-admin-section-heading {
+    margin-bottom: 20px;
+}
+
+.lu-admin-section-heading h2 {
+    margin: 0 0 8px;
+    color: var(--lu-text);
+    font-size: 1.25rem;
+    font-weight: 750;
+}
+
+.lu-admin-section-heading p {
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.85rem;
+}
+
+/* MODULES */
+
+.lu-admin-modules {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.lu-admin-module {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-surface);
+    transition: border-color var(--lu-transition);
+}
+
+.lu-admin-module:hover {
+    border-color: rgba(0, 255, 136, 0.4);
+}
+
+.lu-admin-module-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.lu-admin-module-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-admin-module h3 {
+    margin: 0;
+    color: var(--lu-text);
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+.lu-admin-module p {
+    flex: 1;
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+.lu-admin-module .lu-btn {
+    width: 100%;
+    min-height: 44px;
+    font-size: 0.85rem;
+}
+
+.lu-admin-module-unavailable {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    color: var(--lu-text-muted);
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+/* STATUS */
+
+.lu-admin-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-full);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text-secondary);
+    font-size: 0.65rem;
+    font-weight: 600;
+}
+
+.lu-admin-status.available {
+    border-color: rgba(0, 255, 136, 0.25);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-admin-status.pending {
+    border-color: rgba(255, 167, 38, 0.25);
+    background: rgba(255, 167, 38, 0.08);
+    color: var(--lu-warning);
+}
+
+/* PANELS */
+
+.lu-admin-panel {
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-surface);
+}
+
+.lu-admin-details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 0;
+}
+
+.lu-admin-details > div {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-bg-secondary);
+}
+
+.lu-admin-details dt {
+    margin-bottom: 8px;
+    color: var(--lu-text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.lu-admin-details dd {
+    margin: 0;
+    color: var(--lu-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* ADMIN LOGIN */
+
+.lu-auth-admin .lu-admin-login-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+    padding: 16px;
+    border: 1px solid rgba(255, 167, 38, 0.3);
+    border-radius: var(--lu-radius-sm);
+    background: rgba(255, 167, 38, 0.07);
+    color: var(--lu-warning);
+}
+
+.lu-admin-login-notice svg {
+    flex-shrink: 0;
+}
+
+.lu-admin-login-notice strong {
+    font-size: 0.9rem;
+}
+
+.lu-admin-login-notice p {
+    margin: 6px 0 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+/* ACCESSIBILITY */
+
+.lu-admin a:focus-visible,
+.lu-admin button:focus-visible {
+    outline: 2px solid var(--lu-primary);
+    outline-offset: 3px;
+}
+
+/* SMALL DESKTOP */
+
+@media (max-width: 1200px) {
+    .lu-admin-modules,
+    .lu-admin-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) {
+    .lu-admin-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-admin-sidebar {
+        position: static;
+    }
+
+    .lu-admin .lu-admin-navigation {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lu-admin-identity {
+        padding: 4px 8px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    main.lu-page.lu-admin {
+        padding-block: 24px 32px;
+    }
+
+    .lu-admin-layout,
+    .lu-admin-content {
+        gap: 18px;
+    }
+
+    .lu-admin-sidebar {
+        padding: 14px;
+    }
+
+    .lu-admin .lu-admin-navigation {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lu-admin .lu-admin-nav-link {
+        gap: 8px;
+        padding: 10px;
+        font-size: 0.8rem;
+    }
+
+    .lu-admin-navigation .lu-admin-nav-link > svg:last-child {
+        display: none;
+    }
+
+    .lu-admin-welcome {
+        padding: 20px;
+    }
+
+    .lu-admin-welcome-icon {
+        width: 56px;
+        height: 56px;
+    }
+
+    .lu-admin-welcome-icon svg {
+        width: 30px;
+        height: 30px;
+    }
+
+    .lu-admin-modules,
+    .lu-admin-details {
+        gap: 12px;
+    }
+
+    .lu-admin-module {
+        padding: 16px;
+    }
+
+    .lu-admin-panel {
+        padding: 20px;
+    }
+
+    .lu-admin-details > div {
+        padding: 12px;
+    }
+
+    .lu-admin-heading-actions {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .lu-admin-modules {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 359px) {
+    .lu-admin .lu-admin-navigation,
+    .lu-admin-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-admin-welcome-icon {
+        display: none;
+    }
+}

@@ -1,0 +1,543 @@
+
+/* =========================================
+   LEVELUP GAMER 2.0 - HOME
+   ========================================= */
+
+.lu-home {
+    padding-block: 24px 48px !important;
+}
+
+/* BIENVENIDA */
+
+.lu-home-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding: 24px 28px;
+    background: rgba(30, 30, 46, 0.9);
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+}
+
+.lu-home-welcome h2 {
+    margin: 6px 0;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    overflow-wrap: anywhere;
+}
+
+.lu-home-welcome p {
+    margin: 0;
+    color: var(--lu-text-muted);
+}
+
+.lu-home-profile {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--lu-primary);
+    color: var(--lu-bg);
+    transition: box-shadow var(--lu-transition);
+}
+
+.lu-home-profile:hover {
+    color: var(--lu-bg);
+    box-shadow: var(--lu-glow);
+}
+
+/* HERO */
+
+.lu-home-hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 460px;
+    padding: clamp(28px, 5vw, 72px);
+    overflow: hidden;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-xl);
+    background-color: #151525;
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(5, 8, 15, 0.98) 0%,
+            rgba(5, 8, 15, 0.88) 30%,
+            rgba(5, 8, 15, 0.38) 70%,
+            rgba(5, 8, 15, 0.12) 100%
+        ),
+        var(--hero-image);
+    background-position: center;
+    background-size: cover;
+    box-shadow: var(--lu-shadow-lg);
+}
+
+.lu-hero-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 650px;
+}
+
+.lu-hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 8px 14px;
+    border: 1px solid rgba(0, 255, 136, 0.3);
+    border-radius: var(--lu-radius-full);
+    background: rgba(0, 255, 136, 0.1);
+    color: var(--lu-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.lu-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--lu-primary);
+    box-shadow: 0 0 12px var(--lu-primary);
+}
+
+.lu-home-hero h1 {
+    margin: 0 0 20px;
+    font-size: clamp(2.5rem, 5.5vw, 5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+}
+
+.lu-home-hero h1 span {
+    color: var(--lu-primary);
+}
+
+.lu-hero-content p {
+    max-width: 480px;
+    margin-bottom: 28px;
+    color: #d1d5db;
+    font-size: clamp(1rem, 1.5vw, 1.15rem);
+    line-height: 1.7;
+}
+
+.lu-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.lu-hero-caption {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--lu-radius-md);
+    background: rgba(10, 10, 10, 0.8);
+    backdrop-filter: blur(12px);
+}
+
+.lu-hero-caption span {
+    color: var(--lu-primary);
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+}
+
+.lu-hero-caption strong {
+    color: white;
+    font-size: 0.9rem;
+}
+
+/* SECCIONES */
+
+.lu-home-section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.lu-home-section-header .lu-section-title {
+    margin: 6px 0 0;
+}
+
+.lu-home-link {
+    flex-shrink: 0;
+    color: var(--lu-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.lu-home-link:hover {
+    color: var(--lu-primary-hover);
+}
+
+/* PLATAFORMAS */
+
+.lu-platform-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.lu-platform-card {
+    position: relative;
+    display: block;
+    min-width: 0;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-surface);
+    text-decoration: none;
+    transition:
+        transform var(--lu-transition),
+        border-color var(--lu-transition),
+        box-shadow var(--lu-transition);
+}
+
+.lu-platform-card img {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    object-fit: cover;
+    transition: transform 350ms ease;
+}
+
+.lu-platform-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 16px;
+    background: linear-gradient(
+        transparent 25%,
+        rgba(0, 0, 0, 0.95) 100%
+    );
+}
+
+.lu-platform-overlay h3 {
+    margin: 0;
+    font-size: clamp(0.85rem, 1.4vw, 1.05rem);
+    overflow-wrap: anywhere;
+}
+
+.lu-platform-overlay span {
+    color: var(--lu-primary);
+    font-size: 1.2rem;
+}
+
+@media (hover: hover) {
+    .lu-platform-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--lu-primary);
+        box-shadow: var(--lu-glow);
+    }
+
+    .lu-platform-card:hover img {
+        transform: scale(1.07);
+    }
+}
+
+/* PRODUCTOS */
+
+.lu-featured-section {
+    border-top: 1px solid var(--lu-border);
+}
+
+.lu-home-product {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.lu-product-visual {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--lu-radius-md);
+    background: linear-gradient(
+        145deg,
+        #28283b,
+        #12121e
+    );
+    color: var(--lu-primary);
+}
+
+.lu-home-product h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    overflow-wrap: anywhere;
+}
+
+.lu-product-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.lu-product-price {
+    margin-top: auto;
+    color: var(--lu-primary);
+    font-size: 1.4rem;
+}
+
+.lu-home-product .lu-btn {
+    margin-top: 4px;
+    font-size: 0.875rem;
+}
+
+/* ESTADOS VACÍOS */
+
+.lu-home-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 48px 24px;
+    border: 1px dashed var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: rgba(30, 30, 46, 0.5);
+    text-align: center;
+}
+
+.lu-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--lu-primary-soft);
+    font-size: 2.5rem;
+}
+
+.lu-home-empty h3 {
+    margin: 0;
+    font-size: 1.3rem;
+}
+
+.lu-home-empty p {
+    max-width: 440px;
+    margin: 0;
+    color: var(--lu-text-muted);
+}
+
+.lu-product-skeleton {
+    min-height: 320px;
+    border-radius: var(--lu-radius-lg);
+    background: linear-gradient(
+        90deg,
+        #1e1e2e 25%,
+        #303044 50%,
+        #1e1e2e 75%
+    );
+    background-size: 200% 100%;
+    animation: lu-skeleton 1.5s infinite;
+}
+
+@keyframes lu-skeleton {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+/* SOPORTE */
+
+.lu-support-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-decoration: none;
+}
+
+.lu-support-card:hover {
+    color: var(--lu-text);
+}
+
+.lu-support-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-primary-soft);
+    font-size: 1.4rem;
+}
+
+.lu-support-card div {
+    flex: 1;
+    min-width: 0;
+}
+
+.lu-support-card h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+}
+
+.lu-support-card p {
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.85rem;
+}
+
+.lu-support-card > span:last-child {
+    color: var(--lu-primary);
+}
+
+/* TABLETS */
+
+@media (max-width: 1024px) {
+    .lu-platform-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lu-platform-card {
+        aspect-ratio: 5 / 4;
+    }
+
+    .lu-home-hero {
+        min-height: 420px;
+    }
+}
+
+/* MÓVILES */
+
+@media (max-width: 767px) {
+    .lu-home {
+        padding-block: 16px 24px !important;
+    }
+
+    .lu-home-welcome {
+        margin-bottom: 16px;
+        padding: 18px;
+        border-radius: var(--lu-radius-md);
+    }
+
+    .lu-home-welcome p {
+        font-size: 0.85rem;
+    }
+
+    .lu-home-profile {
+        width: 44px;
+        height: 44px;
+    }
+
+    .lu-home-hero {
+        align-items: flex-end;
+        min-height: 420px;
+        padding: 24px;
+        border-radius: var(--lu-radius-lg);
+        background-image:
+            linear-gradient(
+                0deg,
+                rgba(5, 8, 15, 0.98) 0%,
+                rgba(5, 8, 15, 0.8) 50%,
+                rgba(5, 8, 15, 0.18) 100%
+            ),
+            var(--hero-image);
+        background-position: 65% center;
+    }
+
+    .lu-home-hero h1 {
+        font-size: clamp(2.2rem, 9vw, 3.2rem);
+        letter-spacing: -1px;
+    }
+
+    .lu-hero-tag {
+        margin-bottom: 16px;
+        font-size: 0.65rem;
+    }
+
+    .lu-hero-content p {
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+    }
+
+    .lu-hero-actions {
+        flex-direction: column;
+    }
+
+    .lu-hero-actions .lu-btn {
+        width: 100%;
+    }
+
+    .lu-hero-caption {
+        display: none;
+    }
+
+    .lu-home-section-header {
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .lu-platform-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .lu-platform-card {
+        aspect-ratio: 1 / 1;
+        border-radius: var(--lu-radius-md);
+    }
+
+    .lu-platform-overlay {
+        padding: 12px;
+    }
+
+    .lu-home-product {
+        padding: 12px;
+        gap: 10px;
+    }
+
+    .lu-home-product h3 {
+        font-size: 0.95rem;
+    }
+
+    .lu-product-price {
+        font-size: 1.15rem;
+    }
+
+    .lu-support-card {
+        grid-column: 1 / -1;
+    }
+
+    .lu-home-empty {
+        padding: 32px 16px;
+    }
+}
+
+@media (max-width: 359px) {
+    .lu-home-hero {
+        padding: 18px;
+    }
+
+    .lu-hero-tag {
+        letter-spacing: 0.5px;
+    }
+}

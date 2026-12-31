@@ -1,54 +1,55 @@
-
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { normalizeRole } from '../../utils/roles';
+import AdminLayout, {
+    AdminIcon
+} from '../../components/AdminLayout';
 
 const modules = [
     {
-        title: '📦 Gestión de Productos',
-        description: 'Administra el inventario de productos, precios y categorías.',
-        color: 'primary',
-        route: '/admin/productos',
-        button: 'Gestionar Productos'
+        title: 'Productos',
+        description: 'Administra el catálogo, precios y stock.',
+        icon: 'package',
+        route: '/admin/productos'
     },
     {
-        title: '👥 Gestión de Usuarios',
-        description: 'Administra usuarios, roles y permisos del sistema.',
-        color: 'success',
-        route: '/admin/usuarios',
-        button: 'Gestionar Usuarios'
+        title: 'Usuarios',
+        description: 'Gestiona cuentas, roles y estados.',
+        icon: 'users',
+        route: '/admin/usuarios'
     },
     {
-        title: '📋 Gestión de Pedidos',
-        description: 'Consulta y administra los pedidos de los clientes.',
-        color: 'primary',
+        title: 'Pedidos',
+        description: 'Consulta y administra las compras.',
+        icon: 'orders',
+        route: '/admin/pedidos',
         pending: true
     },
     {
-        title: '💳 Gestión de Pagos',
-        description: 'Consulta las transacciones y los estados de pago.',
-        color: 'secondary',
+        title: 'Pagos',
+        description: 'Gestiona las transacciones de la tienda.',
+        icon: 'wallet',
+        route: '/admin/pagos',
         pending: true
     },
     {
-        title: '📬 Mensajes de Contacto',
-        description: 'Gestiona los mensajes recibidos de los clientes.',
-        color: 'info',
+        title: 'Mensajes de contacto',
+        description: 'Gestiona las consultas de los clientes.',
+        icon: 'mail',
         pending: true
     },
     {
-        title: '📈 Estadísticas',
-        description: 'Visualiza reportes y métricas de tu tienda.',
-        color: 'warning',
+        title: 'Estadísticas',
+        description: 'Consulta reportes y métricas del negocio.',
+        icon: 'chart',
         pending: true
     },
     {
-        title: '👤 Mi Perfil',
-        description: 'Actualiza tu información personal y contraseña.',
-        color: 'secondary',
-        route: '/mi-cuenta',
-        button: 'Ver Perfil'
+        title: 'Mi perfil',
+        description: 'Consulta y administra tus datos personales.',
+        icon: 'user',
+        route: '/mi-cuenta'
     }
 ];
 
@@ -67,34 +68,23 @@ const formatDate = (value, includeTime = false) => {
 };
 
 export default function DashboardAdmin() {
-    const navigate = useNavigate();
-    const { user: currentUser, logout } = useAuth();
-
-    const handleLogout = () => {
-        logout();
-        navigate('/admin/login', { replace: true });
-    };
+    const { user: currentUser } = useAuth();
 
     if (!currentUser) {
         return (
-            <div className="container mt-5">
-                <div className="text-center">
-                    <div
-                        className="spinner-border text-primary"
-                        role="status"
-                    >
-                        <span className="visually-hidden">
-                            Cargando...
-                        </span>
-                    </div>
-
-                    <p className="mt-3">
+            <main className="lu-page">
+                <div className="lu-container py-5">
+                    <p role="status">
                         Cargando información del usuario...
                     </p>
                 </div>
-            </div>
+            </main>
         );
     }
+
+    const firstName =
+        currentUser.nombre?.trim().split(/\s+/)[0] ||
+        'Administrador';
 
     const estado = String(currentUser.estado ?? '')
         .trim()
@@ -104,155 +94,180 @@ export default function DashboardAdmin() {
         .includes(estado);
 
     return (
-        <div className="container mt-4 mb-5">
+        <AdminLayout
+            title="Panel administrativo"
+            subtitle="Gestiona LevelUp Gamer desde un solo lugar."
+        >
+            <section className="lu-admin-welcome">
 
-            {/* Encabezado */}
-            <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
                 <div>
-                    <h1>📊 Panel de Administración</h1>
+                    <span className="lu-eyebrow">
+                        LEVELUP MANAGEMENT
+                    </span>
 
-                    <p className="text-muted mb-0">
-                        Bienvenido,{' '}
-                        <strong>
-                            {currentUser.nombre || 'Administrador'}
-                        </strong>
+                    <h2>Bienvenido, {firstName}</h2>
+
+                    <p>
+                        Accede a los módulos de gestión
+                        de tu tienda.
                     </p>
                 </div>
 
-                <div className="d-flex align-items-center gap-3">
-                    <span className="badge bg-danger">
-                        ADMINISTRADOR
-                    </span>
-
-                    <button
-                        className="btn btn-outline-danger btn-sm"
-                        onClick={handleLogout}
-                    >
-                        🚪 Cerrar Sesión
-                    </button>
+                <div className="lu-admin-welcome-icon">
+                    <AdminIcon name="shield" size={44} />
                 </div>
-            </div>
 
-            {/* Módulos administrativos */}
-            <div className="row g-4">
+            </section>
 
-                {modules.map(module => (
-                    <div
-                        key={module.title}
-                        className="col-lg-4 col-md-6"
-                    >
-                        <div
-                            className={`card h-100 shadow-sm bg-${module.color} ${
-                                module.color === 'warning'
-                                    ? 'text-dark'
-                                    : 'text-white'
-                            }`}
+            <section className="lu-admin-modules-section">
+
+                <div className="lu-admin-section-heading">
+                    <h2>Módulos administrativos</h2>
+
+                    <p>
+                        Herramientas disponibles y próximas integraciones.
+                    </p>
+                </div>
+
+                <div className="lu-admin-modules">
+
+                    {modules.map(module => (
+                        <article
+                            className="lu-admin-module"
+                            key={module.title}
                         >
-                            <div className="card-body d-flex flex-column">
+                            <div className="lu-admin-module-top">
 
-                                <h5 className="card-title">
-                                    {module.title}
-                                </h5>
-
-                                <p className="card-text flex-grow-1">
-                                    {module.description}
-                                </p>
-
-                                {module.pending ? (
-                                    <div>
-                                        <button
-                                            type="button"
-                                            className="btn btn-light"
-                                            disabled
-                                        >
-                                            Próximamente
-                                        </button>
-                                    </div>
-                                ) : (
-                                    <div>
-                                        <Link
-                                            to={module.route}
-                                            className="btn btn-light"
-                                        >
-                                            {module.button}
-                                        </Link>
-                                    </div>
-                                )}
-
-                            </div>
-                        </div>
-                    </div>
-                ))}
-
-            </div>
-
-            {/* Información del sistema */}
-            <div className="card mt-4 shadow-sm">
-                <div className="card-body">
-
-                    <h5 className="mb-4">
-                        📋 Información del Sistema
-                    </h5>
-
-                    <div className="row">
-
-                        <div className="col-md-6">
-                            <p>
-                                <strong>Usuario:</strong>{' '}
-                                {currentUser.nombre || 'No disponible'}
-                            </p>
-
-                            <p>
-                                <strong>Email:</strong>{' '}
-                                {currentUser.email || 'No disponible'}
-                            </p>
-
-                            <p>
-                                <strong>Rol:</strong>{' '}
-
-                                <span className="badge bg-danger">
-                                    {normalizeRole(currentUser.rol) === 'admin'
-                                        ? 'Administrador'
-                                        : normalizeRole(currentUser.rol)}
-                                </span>
-                            </p>
-                        </div>
-
-                        <div className="col-md-6">
-                            <p>
-                                <strong>Estado:</strong>{' '}
+                                <div className="lu-admin-module-icon">
+                                    <AdminIcon
+                                        name={module.icon}
+                                        size={26}
+                                    />
+                                </div>
 
                                 <span
-                                    className={`badge ${
-                                        esActivo
-                                            ? 'bg-success'
-                                            : 'bg-secondary'
+                                    className={`lu-admin-status ${
+                                        module.pending
+                                            ? 'pending'
+                                            : 'available'
                                     }`}
                                 >
-                                    {esActivo
-                                        ? 'Activo'
-                                        : estado || 'No disponible'}
+                                    {module.pending
+                                        ? 'Próximamente'
+                                        : 'Disponible'}
                                 </span>
-                            </p>
 
-                            <p>
-                                <strong>Fecha de Registro:</strong>{' '}
-                                {formatDate(currentUser.fechaRegistro)}
-                            </p>
+                            </div>
 
-                            <p>
-                                <strong>Último Acceso:</strong>{' '}
-                                {formatDate(
-                                    currentUser.ultimoAcceso,
-                                    true
-                                )}
-                            </p>
-                        </div>
+                            <h3>{module.title}</h3>
 
-                    </div>
+                            <p>{module.description}</p>
+
+                            {module.route ? (
+                                <Link
+                                    to={module.route}
+                                    className={
+                                        module.pending
+                                            ? 'lu-btn lu-btn-outline'
+                                            : 'lu-btn lu-btn-primary'
+                                    }
+                                >
+                                    {module.pending
+                                        ? 'Ver módulo'
+                                        : 'Acceder'}
+
+                                    <AdminIcon
+                                        name="arrow"
+                                        size={16}
+                                    />
+                                </Link>
+                            ) : (
+                                <span className="lu-admin-module-unavailable">
+                                    Integración pendiente
+                                </span>
+                            )}
+
+                        </article>
+                    ))}
+
                 </div>
-            </div>
 
-        </div>
+            </section>
+
+            <section className="lu-admin-panel">
+
+                <div className="lu-admin-section-heading">
+                    <h2>Información de la sesión</h2>
+
+                    <p>
+                        Datos asociados a tu cuenta administrativa.
+                    </p>
+                </div>
+
+                <dl className="lu-admin-details">
+
+                    <div>
+                        <dt>Usuario</dt>
+                        <dd>
+                            {currentUser.nombre || 'No disponible'}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Correo electrónico</dt>
+                        <dd>
+                            {currentUser.email || 'No disponible'}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Rol</dt>
+                        <dd>
+                            {normalizeRole(currentUser.rol) === 'admin'
+                                ? 'Administrador'
+                                : normalizeRole(currentUser.rol)}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Estado</dt>
+
+                        <dd>
+                            <span
+                                className={`lu-admin-status ${
+                                    esActivo
+                                        ? 'available'
+                                        : 'pending'
+                                }`}
+                            >
+                                {esActivo
+                                    ? 'Activo'
+                                    : estado || 'No disponible'}
+                            </span>
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Fecha de registro</dt>
+                        <dd>
+                            {formatDate(currentUser.fechaRegistro)}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Último acceso</dt>
+                        <dd>
+                            {formatDate(
+                                currentUser.ultimoAcceso,
+                                true
+                            )}
+                        </dd>
+                    </div>
+
+                </dl>
+
+            </section>
+
+        </AdminLayout>
     );
 }

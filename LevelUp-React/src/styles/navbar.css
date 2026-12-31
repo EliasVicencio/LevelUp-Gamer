@@ -1,0 +1,511 @@
+/* LEVELUP GAMER - NAVIGATION */
+
+.lu-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: rgba(10, 10, 15, 0.96);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--lu-border);
+    color: var(--lu-text);
+    font-family: var(--lu-font);
+}
+
+.lu-navbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: var(--lu-navbar-height);
+}
+
+.lu-navbar button,
+.lu-bottom-nav button {
+    font-family: inherit;
+}
+
+.lu-navbar svg,
+.lu-bottom-nav svg {
+    flex-shrink: 0;
+}
+
+/* BRAND */
+
+.lu-brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--lu-text);
+}
+
+.lu-brand:hover {
+    color: var(--lu-text);
+}
+
+.lu-brand-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-brand-text {
+    font-size: 1.5rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.8px;
+}
+
+.lu-brand-text>span {
+    color: var(--lu-primary);
+}
+
+.lu-brand-text small {
+    display: block;
+    margin-top: 5px;
+    color: var(--lu-text-muted);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 5px;
+}
+
+/* DESKTOP LINKS */
+
+.lu-desktop-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.lu-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: var(--lu-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition:
+        color var(--lu-transition),
+        background var(--lu-transition);
+}
+
+.lu-nav-link:hover,
+.lu-nav-link.is-active {
+    color: var(--lu-primary);
+    background: var(--lu-primary-soft);
+}
+
+.lu-nav-link.is-active::after {
+    position: absolute;
+    right: 14px;
+    bottom: -14px;
+    left: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--lu-primary);
+    content: '';
+}
+
+/* ACTIONS */
+
+.lu-navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.lu-checkout-button {
+    min-height: 42px;
+    padding: 10px 15px;
+    font-size: 0.85rem;
+}
+
+.lu-nav-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--lu-border);
+    border-radius: 12px;
+    background: var(--lu-surface);
+    color: var(--lu-text);
+}
+
+.lu-nav-icon:hover,
+.lu-nav-icon.is-active {
+    border-color: var(--lu-primary);
+    color: var(--lu-primary);
+}
+
+.lu-cart-count {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    display: grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border: 2px solid var(--lu-bg);
+    border-radius: 999px;
+    background: var(--lu-primary);
+    color: var(--lu-bg);
+    font-size: 0.65rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+/* ACCOUNT */
+
+.lu-navbar-account {
+    position: relative;
+    min-width: 0;
+}
+
+.lu-account-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 5px 10px 5px 5px;
+    border: 1px solid var(--lu-border);
+    border-radius: 999px;
+    background: var(--lu-surface);
+    color: var(--lu-text);
+    cursor: pointer;
+}
+
+.lu-account-button:hover,
+.lu-account-button[aria-expanded="true"] {
+    background: var(--lu-surface-hover);
+    border-color: var(--lu-primary);
+}
+
+.lu-navbar-avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--lu-primary);
+    color: var(--lu-bg);
+}
+
+.lu-account-name {
+    max-width: 120px;
+    overflow: hidden;
+    color: var(--lu-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* MENUS */
+
+.lu-account-menu {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: 0;
+    width: 290px;
+    max-height: calc(100dvh - 100px);
+    padding: 10px;
+    overflow-y: auto;
+    border: 1px solid var(--lu-border);
+    border-radius: 18px;
+    background: #181824;
+    box-shadow: var(--lu-shadow-lg);
+    animation: lu-menu-enter 160ms ease-out;
+}
+
+.lu-navbar [hidden] {
+    display: none !important;
+}
+
+.lu-menu-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 8px;
+    padding: 14px;
+    border-bottom: 1px solid var(--lu-border);
+    overflow-wrap: anywhere;
+}
+
+.lu-menu-heading strong {
+    color: var(--lu-text);
+    font-size: 0.95rem;
+}
+
+.lu-menu-heading small {
+    color: var(--lu-primary);
+    font-size: 0.75rem;
+}
+
+.lu-menu-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--lu-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.lu-menu-link:hover,
+.lu-menu-link.is-active {
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-admin-menu {
+    margin-block: 8px;
+    padding-block: 8px;
+    border-block: 1px solid var(--lu-border);
+}
+
+.lu-menu-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    color: var(--lu-primary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.lu-menu-purchase {
+    color: var(--lu-primary);
+}
+
+.lu-menu-logout {
+    margin-top: 8px;
+    color: var(--lu-danger);
+}
+
+.lu-menu-logout:hover {
+    background: rgba(255, 107, 107, 0.1);
+    color: var(--lu-danger);
+}
+
+.lu-menu-separator {
+    margin-block: 8px;
+    border-top: 1px solid var(--lu-border);
+}
+
+@keyframes lu-menu-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* MOBILE CONTROLS */
+
+.lu-mobile-toggle,
+.lu-mobile-menu,
+.lu-bottom-nav {
+    display: none;
+}
+
+.lu-navbar :focus-visible,
+.lu-bottom-nav :focus-visible {
+    outline: 2px solid var(--lu-primary);
+    outline-offset: 3px;
+}
+
+/* TABLETS */
+
+@media (max-width: 1200px) {
+    .lu-nav-link {
+        padding-inline: 10px;
+    }
+
+    .lu-nav-link svg {
+        display: none;
+    }
+
+    .lu-navbar-inner {
+        gap: 16px;
+    }
+
+    .lu-account-name {
+        max-width: 90px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 991px) {
+    .lu-navbar-inner {
+        min-height: 64px;
+    }
+
+    .lu-desktop-links,
+    .lu-navbar-account,
+    .lu-checkout-button {
+        display: none;
+    }
+
+    .lu-mobile-toggle {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 1px solid var(--lu-border);
+        border-radius: 12px;
+        background: var(--lu-surface);
+        color: var(--lu-text);
+    }
+
+    .lu-mobile-toggle:hover {
+        background: var(--lu-surface-hover);
+        color: var(--lu-primary);
+    }
+
+    .lu-mobile-menu {
+        display: block;
+        position: absolute;
+        top: 100%;
+        right: 16px;
+        left: 16px;
+        max-height: calc(100dvh - 160px);
+        padding: 12px;
+        overflow-y: auto;
+        border: 1px solid var(--lu-border);
+        border-radius: 16px;
+        background: #181824;
+        box-shadow: var(--lu-shadow-lg);
+        animation: lu-menu-enter 160ms ease-out;
+    }
+
+    .lu-brand-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .lu-brand-text {
+        font-size: 1.3rem;
+    }
+
+    .lu-brand-text small {
+        font-size: 0.55rem;
+        letter-spacing: 4px;
+    }
+
+    .lu-bottom-nav {
+        position: fixed;
+        z-index: 1030;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        min-height: var(--lu-bottom-nav-height);
+        padding: 7px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--lu-border);
+        background: rgba(10, 10, 15, 0.97);
+        backdrop-filter: blur(20px);
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .lu-bottom-link {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-width: 0;
+        min-height: 54px;
+        padding: 5px 2px;
+        border-radius: 12px;
+        color: var(--lu-text-muted);
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .lu-bottom-link:hover,
+    .lu-bottom-link.is-active {
+        background: var(--lu-primary-soft);
+        color: var(--lu-primary);
+    }
+
+    .lu-bottom-cart {
+        position: relative;
+        display: flex;
+    }
+
+    .lu-bottom-cart .lu-cart-count {
+        top: -8px;
+        right: -10px;
+    }
+
+    .lu-app-shell {
+        padding-bottom: calc(var(--lu-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+@media (max-width: 359px) {
+    .lu-navbar-inner {
+        gap: 8px;
+    }
+
+    .lu-navbar-actions {
+        gap: 8px;
+    }
+
+    .lu-brand {
+        gap: 6px;
+    }
+
+    .lu-brand-text {
+        font-size: 1.15rem;
+    }
+
+    .lu-bottom-link {
+        font-size: 0.65rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .lu-navbar *,
+    .lu-bottom-nav * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

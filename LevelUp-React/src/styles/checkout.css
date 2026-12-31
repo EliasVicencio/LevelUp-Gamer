@@ -1,0 +1,520 @@
+/* LEVELUP GAMER 2.0 - CHECKOUT */
+
+main.lu-page.lu-checkout {
+    padding-block: 32px 64px;
+}
+
+/* PROGRESS */
+
+.lu-checkout-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    max-width: 650px;
+    margin: 0 auto 40px;
+}
+
+.lu-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--lu-text-muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.lu-step span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: 1px solid var(--lu-border);
+    border-radius: 50%;
+    background: var(--lu-surface);
+}
+
+.lu-step.completed {
+    color: var(--lu-primary);
+}
+
+.lu-step.completed span {
+    background: var(--lu-primary-soft);
+    border-color: var(--lu-primary);
+}
+
+.lu-step.active {
+    color: var(--lu-text);
+}
+
+.lu-step.active span {
+    color: #0a0a0a;
+    background: var(--lu-primary);
+    border-color: var(--lu-primary);
+}
+
+.lu-step-line {
+    flex: 1;
+    min-width: 12px;
+    height: 2px;
+    background: var(--lu-border);
+}
+
+.lu-step-line.completed {
+    background: var(--lu-primary);
+}
+
+/* HEADING */
+
+.lu-checkout-heading {
+    margin-bottom: 32px;
+}
+
+.lu-checkout-heading h1 {
+    margin: 8px 0 12px;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+}
+
+.lu-checkout-heading p {
+    margin: 0;
+    color: var(--lu-text-muted);
+}
+
+/* LAYOUT */
+
+.lu-checkout-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+    align-items: start;
+    gap: 24px;
+}
+
+.lu-checkout-panel {
+    min-width: 0;
+    padding: 28px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-surface);
+    box-shadow: var(--lu-shadow);
+}
+
+.lu-checkout-panel h2 {
+    margin: 0 0 20px;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+
+.lu-checkout form.lu-checkout-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    background: var(--lu-surface);
+}
+
+.lu-checkout-form h2 {
+    margin: 0;
+}
+
+/* FORM FIELDS */
+
+.lu-checkout-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.lu-checkout-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.lu-checkout-field.full {
+    grid-column: 1 / -1;
+}
+
+.lu-checkout-field label {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.lu-checkout .lu-checkout-field .lu-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text);
+    font-size: 1rem;
+}
+
+.lu-checkout .lu-input::placeholder {
+    color: var(--lu-text-muted);
+}
+
+.lu-checkout .lu-input:focus {
+    border-color: var(--lu-primary);
+    box-shadow: 0 0 0 3px var(--lu-primary-soft);
+}
+
+.lu-checkout textarea.lu-input {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* DELIVERY AND PAYMENT OPTIONS */
+
+.lu-checkout-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.lu-checkout-options legend {
+    float: none;
+    width: auto;
+    margin: 0 0 16px;
+    padding: 0;
+    color: var(--lu-text);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.lu-checkout label.lu-checkout-option {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 76px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text);
+    cursor: pointer;
+    transition: border-color var(--lu-transition),
+                background var(--lu-transition);
+}
+
+.lu-checkout-option:hover {
+    border-color: var(--lu-primary);
+}
+
+.lu-checkout label.lu-checkout-option.selected {
+    border-color: var(--lu-primary);
+    background: var(--lu-primary-soft);
+}
+
+.lu-checkout-option > span {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.lu-checkout-option strong {
+    font-size: 0.95rem;
+}
+
+.lu-checkout-option small {
+    color: var(--lu-text-muted);
+    font-size: 0.8rem;
+}
+
+.lu-checkout-option svg {
+    flex-shrink: 0;
+    color: var(--lu-primary);
+}
+
+.lu-checkout .lu-checkout-option input[type="radio"] {
+    appearance: auto;
+    display: block;
+    position: static;
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0;
+    opacity: 1;
+    accent-color: var(--lu-primary);
+    cursor: pointer;
+}
+
+.lu-checkout-option:focus-within {
+    outline: 2px solid var(--lu-primary);
+    outline-offset: 3px;
+}
+
+/* SUMMARY */
+
+.lu-checkout-summary {
+    position: sticky;
+    top: calc(var(--lu-navbar-height) + 24px);
+}
+
+.lu-checkout-muted {
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.lu-checkout-items {
+    display: flex;
+    flex-direction: column;
+    margin: 16px 0;
+}
+
+.lu-checkout-item {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--lu-border);
+    font-size: 0.85rem;
+}
+
+.lu-checkout-item.compact {
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.lu-checkout-product-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-primary);
+}
+
+.lu-checkout-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.lu-checkout-item-info small {
+    color: var(--lu-text-muted);
+}
+
+.lu-checkout-total {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px 0;
+}
+
+.lu-checkout-total span {
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+}
+
+.lu-checkout-total strong {
+    color: var(--lu-primary);
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.lu-checkout-delivery {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--lu-border);
+    font-size: 0.85rem;
+}
+
+.lu-checkout-delivery span {
+    color: var(--lu-text-muted);
+}
+
+.lu-checkout-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: var(--lu-primary);
+    font-size: 0.85rem;
+    text-decoration: none;
+}
+
+.lu-checkout-link:hover {
+    text-decoration: underline;
+}
+
+/* ACTIONS */
+
+.lu-checkout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--lu-border);
+}
+
+.lu-checkout-actions .lu-btn-outline {
+    flex: 1;
+}
+
+.lu-checkout-actions .lu-btn-primary {
+    flex: 2;
+}
+
+.lu-checkout-actions .lu-btn:disabled {
+    background: var(--lu-surface-hover);
+    color: var(--lu-text-muted);
+    border-color: var(--lu-border);
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+/* DEMO NOTICE */
+
+.lu-checkout-notice {
+    margin: 24px 0;
+    padding: 18px;
+    border: 1px solid rgba(255, 167, 38, 0.25);
+    border-radius: var(--lu-radius-md);
+    background: rgba(255, 167, 38, 0.07);
+}
+
+.lu-checkout-notice strong {
+    color: var(--lu-warning);
+}
+
+.lu-checkout-notice p {
+    margin: 8px 0 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.7;
+}
+
+/* EMPTY STATE */
+
+.lu-checkout-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 56px 24px;
+    border: 1px dashed var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-surface);
+    text-align: center;
+}
+
+.lu-checkout-empty h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.lu-checkout-empty p {
+    margin: 0;
+    color: var(--lu-text-muted);
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1024px) {
+    .lu-checkout-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-checkout-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 767px) {
+    main.lu-page.lu-checkout {
+        padding-block: 24px 32px;
+    }
+
+    .lu-checkout-steps {
+        gap: 8px;
+        margin-bottom: 28px;
+    }
+
+    .lu-step {
+        gap: 6px;
+        font-size: 0.75rem;
+    }
+
+    .lu-step span {
+        width: 28px;
+        height: 28px;
+    }
+
+    .lu-checkout-heading {
+        margin-bottom: 24px;
+    }
+
+    .lu-checkout-panel {
+        padding: 20px;
+    }
+
+    .lu-checkout-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .lu-checkout-actions {
+        flex-direction: column;
+    }
+
+    .lu-checkout-actions .lu-btn {
+        width: 100%;
+    }
+
+    .lu-checkout-item {
+        grid-template-columns: 44px minmax(0, 1fr);
+    }
+
+    .lu-checkout-item > strong {
+        grid-column: 2;
+    }
+
+    .lu-checkout-item.compact {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-checkout-item.compact > strong {
+        grid-column: 1;
+    }
+
+    .lu-checkout-product-icon {
+        width: 44px;
+        height: 44px;
+    }
+}
+
+@media (max-width: 359px) {
+    .lu-step {
+        flex-direction: column;
+    }
+
+    .lu-checkout-panel {
+        padding: 16px;
+    }
+}

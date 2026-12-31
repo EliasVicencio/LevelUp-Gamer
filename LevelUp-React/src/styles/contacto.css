@@ -1,0 +1,422 @@
+/* LEVELUP GAMER 2.0 - CONTACT PAGE */
+
+main.lu-page.lu-contact {
+    padding-block: 40px 64px;
+}
+
+/* PAGE HEADING */
+
+.lu-contact .lu-contact-heading {
+    margin-bottom: 32px;
+}
+
+.lu-contact .lu-contact-heading h1 {
+    margin: 12px 0;
+    color: var(--lu-text);
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.lu-contact .lu-contact-heading p {
+    max-width: 700px;
+    margin: 0;
+    color: var(--lu-text-secondary);
+}
+
+/* LAYOUT */
+
+.lu-contact .lu-contact-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: 24px;
+}
+
+.lu-contact .lu-contact-info,
+.lu-contact .lu-contact-panel {
+    min-width: 0;
+    padding: 32px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-surface);
+}
+
+/* INFORMATION PANEL */
+
+.lu-contact .lu-contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    background: linear-gradient(
+        145deg,
+        rgba(0, 255, 136, 0.07),
+        var(--lu-surface) 65%
+    );
+}
+
+.lu-contact .lu-contact-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.lu-contact .lu-contact-main-icon {
+    display: grid;
+    place-items: center;
+    width: 80px;
+    height: 80px;
+    border: 1px solid rgba(0, 255, 136, 0.25);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+    box-shadow: var(--lu-glow);
+}
+
+.lu-contact .lu-contact-intro h2 {
+    margin: 0;
+    color: var(--lu-text);
+    font-size: clamp(1.8rem, 3vw, 2.7rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.lu-contact .lu-contact-intro p {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    line-height: 1.7;
+}
+
+/* CONTACT TOPICS */
+
+.lu-contact .lu-contact-topics {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lu-contact .lu-contact-topics h3 {
+    margin: 0 0 6px;
+    color: var(--lu-text);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.lu-contact .lu-contact-topic {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-bg-secondary);
+}
+
+.lu-contact .lu-contact-topic-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-contact .lu-contact-topic h4 {
+    margin: 0 0 6px;
+    color: var(--lu-text);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.lu-contact .lu-contact-topic p {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+/* FORM PANEL */
+
+.lu-contact .lu-contact-panel-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+
+.lu-contact .lu-contact-panel-heading h2 {
+    margin: 0;
+    color: var(--lu-text);
+    font-size: clamp(1.4rem, 2.5vw, 1.9rem);
+    font-weight: 800;
+}
+
+.lu-contact .lu-contact-panel-heading p {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    line-height: 1.6;
+}
+
+.lu-contact .lu-contact-panel-heading small {
+    color: var(--lu-text-muted);
+    font-size: 0.8rem;
+}
+
+/* FORM RESET */
+
+.lu-contact form.lu-contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    text-align: left;
+}
+
+.lu-contact .lu-contact-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+.lu-contact .lu-contact-field .lu-label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.lu-contact .lu-contact-optional {
+    color: var(--lu-text-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.lu-contact .lu-contact-field .lu-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 50px;
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text);
+    font: inherit;
+    font-size: 1rem;
+    box-shadow: none;
+    transition: border-color var(--lu-transition);
+}
+
+.lu-contact .lu-contact-field textarea.lu-input {
+    min-height: 160px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.lu-contact .lu-contact-field .lu-input::placeholder {
+    color: var(--lu-text-muted);
+}
+
+.lu-contact .lu-contact-field .lu-input:focus {
+    border-color: var(--lu-primary);
+    outline: 2px solid var(--lu-primary);
+    outline-offset: 2px;
+}
+
+.lu-contact .lu-contact-field .lu-input[aria-invalid="true"] {
+    border-color: var(--lu-danger);
+}
+
+.lu-contact .lu-contact-field .lu-input:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.lu-contact .lu-contact-hint {
+    color: var(--lu-text-muted);
+    font-size: 0.8rem;
+}
+
+.lu-contact .lu-contact-error {
+    color: var(--lu-danger);
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+/* SUBMISSION FEEDBACK */
+
+.lu-contact .lu-contact-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 18px;
+    border: 1px solid;
+    border-radius: var(--lu-radius-md);
+}
+
+.lu-contact .lu-contact-alert > svg {
+    flex-shrink: 0;
+}
+
+.lu-contact .lu-contact-alert strong {
+    font-size: 0.9rem;
+}
+
+.lu-contact .lu-contact-alert p {
+    margin: 6px 0 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.lu-contact .lu-contact-alert.is-success {
+    border-color: rgba(0, 255, 136, 0.3);
+    background: rgba(0, 255, 136, 0.08);
+    color: var(--lu-success);
+}
+
+.lu-contact .lu-contact-alert.is-error {
+    border-color: rgba(255, 107, 107, 0.3);
+    background: rgba(255, 107, 107, 0.08);
+    color: var(--lu-danger);
+}
+
+.lu-contact .lu-contact-submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 52px;
+    margin: 0;
+    font-size: 0.95rem;
+}
+
+.lu-contact .lu-contact-submit:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.lu-contact .lu-contact-spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: luContactSpin 0.7s linear infinite;
+}
+
+@keyframes luContactSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) {
+    .lu-contact .lu-contact-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-contact .lu-contact-topics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lu-contact .lu-contact-topics h3 {
+        grid-column: 1 / -1;
+    }
+
+    .lu-contact .lu-contact-topic {
+        flex-direction: column;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    main.lu-page.lu-contact {
+        padding-block: 24px 32px;
+    }
+
+    .lu-contact .lu-contact-heading {
+        margin-bottom: 24px;
+    }
+
+    .lu-contact .lu-contact-layout {
+        gap: 16px;
+    }
+
+    .lu-contact .lu-contact-info,
+    .lu-contact .lu-contact-panel {
+        padding: 20px;
+    }
+
+    .lu-contact .lu-contact-info {
+        gap: 24px;
+    }
+
+    .lu-contact .lu-contact-main-icon {
+        width: 64px;
+        height: 64px;
+    }
+
+    .lu-contact .lu-contact-topics {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-contact .lu-contact-topic {
+        flex-direction: row;
+        gap: 12px;
+        padding: 16px;
+    }
+
+    .lu-contact .lu-contact-topic-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .lu-contact .lu-contact-info > .lu-btn {
+        width: 100%;
+    }
+
+    .lu-contact form.lu-contact-form {
+        gap: 18px;
+    }
+}
+
+@media (max-width: 359px) {
+    .lu-contact .lu-contact-info,
+    .lu-contact .lu-contact-panel {
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lu-contact .lu-contact-spinner {
+        animation: none;
+    }
+
+    .lu-contact .lu-input {
+        transition: none;
+    }
+}

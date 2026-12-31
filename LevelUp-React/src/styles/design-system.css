@@ -1,0 +1,474 @@
+
+/* =========================================
+   LEVELUP GAMER 2.0
+   Design System - Mobile Inspired
+   ========================================= */
+
+:root {
+    /* Identidad visual */
+    --lu-primary: #00ff88;
+    --lu-primary-hover: #00db75;
+    --lu-primary-soft: rgba(0, 255, 136, 0.12);
+    --lu-secondary: #03dac5;
+    --lu-accent: #3700b3;
+
+    /* Fondos */
+    --lu-bg: #0a0a0a;
+    --lu-bg-secondary: #121212;
+    --lu-surface: #1e1e2e;
+    --lu-surface-hover: #28283b;
+    --lu-border: #303044;
+
+    /* Texto */
+    --lu-text: #ffffff;
+    --lu-text-secondary: #b5b5c3;
+    --lu-text-muted: #a0a0a0;
+
+    /* Estados */
+    --lu-success: #00ff88;
+    --lu-danger: #ff6b6b;
+    --lu-warning: #ffa726;
+    --lu-info: #38bdf8;
+
+    /* Gradientes */
+    --lu-gradient: linear-gradient(
+        160deg,
+        #0a0a0a 0%,
+        #1a1a2e 55%,
+        #16213e 100%
+    );
+
+    /* Tipografía */
+    --lu-font: 'Segoe UI', system-ui, -apple-system,
+        BlinkMacSystemFont, sans-serif;
+
+    --lu-font-xs: 0.75rem;
+    --lu-font-sm: 0.875rem;
+    --lu-font-base: 1rem;
+    --lu-font-lg: 1.125rem;
+    --lu-font-xl: 1.5rem;
+
+    /* Espaciado */
+    --lu-space-1: 4px;
+    --lu-space-2: 8px;
+    --lu-space-3: 12px;
+    --lu-space-4: 16px;
+    --lu-space-5: 24px;
+    --lu-space-6: 32px;
+    --lu-space-7: 48px;
+    --lu-space-8: 64px;
+
+    /* Bordes */
+    --lu-radius-sm: 8px;
+    --lu-radius-md: 12px;
+    --lu-radius-lg: 20px;
+    --lu-radius-xl: 28px;
+    --lu-radius-full: 999px;
+
+    /* Sombras */
+    --lu-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    --lu-shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.4);
+    --lu-glow: 0 0 24px rgba(0, 255, 136, 0.15);
+
+    /* Transiciones */
+    --lu-transition: 180ms ease;
+
+    /* Layout */
+    --lu-container: 1440px;
+    --lu-navbar-height: 72px;
+    --lu-bottom-nav-height: 72px;
+}
+
+/* =========================================
+   CONTENEDORES
+   ========================================= */
+
+.lu-page {
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    background: var(--lu-gradient);
+    color: var(--lu-text);
+    font-family: var(--lu-font);
+    line-height: 1.6;
+}
+
+main.lu-page {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.lu-container {
+    width: min(100% - 64px, var(--lu-container));
+    margin-inline: auto;
+}
+
+.lu-section {
+    padding-block: var(--lu-space-7);
+}
+
+.lu-page h1,
+.lu-page h2,
+.lu-page h3,
+.lu-page h4 {
+    color: var(--lu-text);
+    line-height: 1.2;
+    font-weight: 700;
+}
+
+.lu-section-title {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    margin-bottom: var(--lu-space-5);
+}
+
+.lu-eyebrow {
+    display: inline-block;
+    color: var(--lu-primary);
+    font-size: var(--lu-font-xs);
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.lu-text-muted {
+    color: var(--lu-text-muted);
+}
+
+.lu-text-primary {
+    color: var(--lu-primary);
+}
+
+/* =========================================
+   BOTONES
+   ========================================= */
+
+.lu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--lu-space-2);
+    min-height: 46px;
+    padding: 12px 22px;
+    border: 1px solid transparent;
+    border-radius: var(--lu-radius-md);
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.4;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background var(--lu-transition),
+        color var(--lu-transition),
+        border-color var(--lu-transition),
+        transform var(--lu-transition),
+        box-shadow var(--lu-transition);
+}
+
+.lu-btn-primary {
+    background: var(--lu-primary);
+    color: var(--lu-bg);
+}
+
+.lu-btn-primary:hover {
+    background: var(--lu-primary-hover);
+    color: var(--lu-bg);
+    box-shadow: var(--lu-glow);
+}
+
+.lu-btn-outline {
+    background: transparent;
+    border-color: var(--lu-primary);
+    color: var(--lu-primary);
+}
+
+.lu-btn-outline:hover {
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-btn-secondary {
+    background: var(--lu-surface);
+    border-color: var(--lu-border);
+    color: var(--lu-text);
+}
+
+.lu-btn-secondary:hover {
+    background: var(--lu-surface-hover);
+    color: var(--lu-text);
+}
+
+.lu-btn:disabled,
+.lu-btn[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.lu-btn-block {
+    width: 100%;
+}
+
+/* =========================================
+   TARJETAS
+   ========================================= */
+
+.lu-card {
+    min-width: 0;
+    padding: var(--lu-space-5);
+    background: var(--lu-surface);
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    box-shadow: var(--lu-shadow);
+    color: var(--lu-text);
+}
+
+.lu-card-interactive {
+    transition:
+        transform var(--lu-transition),
+        border-color var(--lu-transition),
+        box-shadow var(--lu-transition);
+}
+
+@media (hover: hover) {
+    .lu-card-interactive:hover {
+        transform: translateY(-4px);
+        border-color: var(--lu-primary);
+        box-shadow: var(--lu-glow);
+    }
+
+    .lu-btn:not(:disabled):not([aria-disabled="true"]):hover {
+        transform: translateY(-2px);
+    }
+}
+
+/* =========================================
+   FORMULARIOS
+   ========================================= */
+
+.lu-label {
+    display: block;
+    margin-bottom: var(--lu-space-2);
+    color: var(--lu-text-secondary);
+    font-size: var(--lu-font-sm);
+    font-weight: 600;
+}
+
+.lu-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 16px;
+    background: var(--lu-bg-secondary);
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-md);
+    color: var(--lu-text);
+    font: inherit;
+    transition: border-color var(--lu-transition);
+}
+
+.lu-input::placeholder {
+    color: var(--lu-text-muted);
+}
+
+.lu-input:focus {
+    outline: none;
+    border-color: var(--lu-primary);
+    box-shadow: 0 0 0 3px var(--lu-primary-soft);
+}
+
+.lu-input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   BADGES
+   ========================================= */
+
+.lu-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: var(--lu-radius-full);
+    font-size: var(--lu-font-xs);
+    font-weight: 700;
+}
+
+.lu-badge-primary {
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-badge-danger {
+    background: rgba(255, 107, 107, 0.12);
+    color: var(--lu-danger);
+}
+
+.lu-badge-warning {
+    background: rgba(255, 167, 38, 0.12);
+    color: var(--lu-warning);
+}
+
+/* =========================================
+   GRILLAS RESPONSIVAS
+   ========================================= */
+
+.lu-grid {
+    display: grid;
+    gap: var(--lu-space-5);
+}
+
+.lu-grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.lu-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lu-grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.lu-grid-auto {
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+
+/* =========================================
+   ACCESIBILIDAD
+   ========================================= */
+
+.lu-page :focus-visible,
+.lu-btn:focus-visible {
+    outline: 2px solid var(--lu-primary);
+    outline-offset: 4px;
+}
+
+.lu-page img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+.lu-page a {
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
+   TABLETS
+   ========================================= */
+
+@media (max-width: 1024px) {
+    .lu-container {
+        width: calc(100% - 48px);
+    }
+
+    .lu-grid-4 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lu-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* =========================================
+   MÓVILES
+   ========================================= */
+
+@media (max-width: 767px) {
+    .lu-container {
+        width: calc(100% - 32px);
+    }
+
+    .lu-section {
+        padding-block: var(--lu-space-6);
+    }
+
+    .lu-grid {
+        gap: var(--lu-space-3);
+    }
+
+    .lu-grid-3,
+    .lu-grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lu-grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-card {
+        padding: var(--lu-space-4);
+        border-radius: var(--lu-radius-md);
+    }
+
+    .lu-btn {
+        padding: 12px 16px;
+    }
+
+    .lu-input {
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 359px) {
+    .lu-container {
+        width: calc(100% - 24px);
+    }
+
+    .lu-grid-3,
+    .lu-grid-4 {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Respetar preferencias de movimiento */
+
+@media (prefers-reduced-motion: reduce) {
+    .lu-page *,
+    .lu-page *::before,
+    .lu-page *::after,
+    .lu-btn,
+    .lu-card-interactive {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .lu-card-interactive:hover,
+    .lu-btn:hover {
+        transform: none;
+    }
+}
+
+
+/* =========================================
+   APPLICATION SHELL
+   ========================================= */
+
+.lu-app-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+}
+
+.lu-main-content {
+    flex: 1 0 auto;
+    min-width: 0;
+}
+
+.lu-app-shell > .lu-footer {
+    flex-shrink: 0;
+}
+
+.lu-main-content > .lu-page {
+    min-height: 0;
+}

@@ -1,108 +1,187 @@
-// src/utils/Registro.logic.spec.js
-// ============================================================
-// TESTS UNITARIOS para Registro.logic.js con Jasmine + Karma
-// ============================================================
+import './Registro.logic';
 
-describe('RegistroLogic', function() {
+describe('RegistroLogic - lógica antigua', () => {
 
-    // ----------------------------------------
-    // handleChange()
-    // ----------------------------------------
-    describe('handleChange', function() {
-        it('✅ debe actualizar correctamente el campo indicado', function() {
-            const prev = { nombre: 'Juan' };
-            const res = window.RegistroLogic.handleChange(prev, 'email', 'test@correo.com');
-            expect(res.email).toBe('test@correo.com');
+    const logic = window.RegistroLogic;
+
+    describe('handleChange', () => {
+
+        test('actualiza correctamente el campo indicado', () => {
+            const result = logic.handleChange(
+                { nombre: 'Juan' },
+                'email',
+                'test@example.com'
+            );
+
+            expect(result.email).toBe('test@example.com');
+            expect(result.nombre).toBe('Juan');
         });
 
-        it('⚠️ debe retornar un objeto vacío si prevState es nulo', function() {
-            const res = window.RegistroLogic.handleChange(null, 'email', 'test@correo.com');
-            expect(Object.keys(res).length).toBe(0);
+        test('retorna un objeto vacío si el estado es nulo', () => {
+            expect(
+                logic.handleChange(
+                    null,
+                    'email',
+                    'test@example.com'
+                )
+            ).toEqual({});
         });
 
-        it('⚙️ debe mantener los demás campos intactos', function() {
-            const prev = { nombre: 'Juan', email: 'a@b.c' };
-            const res = window.RegistroLogic.handleChange(prev, 'nombre', 'Pedro');
-            expect(res.email).toBe('a@b.c');
+        test('mantiene intactos los demás campos', () => {
+            const previous = {
+                nombre: 'Juan',
+                email: 'test@example.com'
+            };
+
+            const result = logic.handleChange(
+                previous,
+                'nombre',
+                'Pedro'
+            );
+
+            expect(result.nombre).toBe('Pedro');
+            expect(result.email).toBe(previous.email);
+            expect(previous.nombre).toBe('Juan');
         });
+
     });
 
-    // ----------------------------------------
-    // validateForm()
-    // ----------------------------------------
-    describe('validateForm', function() {
-        it('✅ debe pasar si las contraseñas coinciden y son válidas', function() {
-            const data = { password: 'abcdef', confirmPassword: 'abcdef' };
-            const res = window.RegistroLogic.validateForm(data);
-            expect(res.valid).toBeTrue();
+    describe('validateForm', () => {
+
+        test('acepta contraseñas válidas y coincidentes', () => {
+            const result = logic.validateForm({
+                password: 'abcdef',
+                confirmPassword: 'abcdef'
+            });
+
+            expect(result.valid).toBe(true);
+            expect(result.error).toBe('');
         });
 
-        it('⚠️ debe fallar si las contraseñas no coinciden', function() {
-            const data = { password: 'abc123', confirmPassword: 'abc456' };
-            const res = window.RegistroLogic.validateForm(data);
-            expect(res.valid).toBeFalse();
-            expect(res.error).toContain('no coinciden');
-        });
+        test('rechaza contraseñas que no coinciden', () => {
+            const result = logic.validateForm({
+                password: 'abc123',
+                confirmPassword: 'abc456'
+            });
 
-        it('🚫 debe fallar si la contraseña es demasiado corta', function() {
-            const data = { password: 'abc', confirmPassword: 'abc' };
-            const res = window.RegistroLogic.validateForm(data);
-            expect(res.valid).toBeFalse();
-            expect(res.error).toContain('6 caracteres');
-        });
-    });
-
-    // ----------------------------------------
-    // registerUser()
-    // ----------------------------------------
-    describe('registerUser', function() {
-        it('✅ debe crear un nuevo usuario con fecha y datos válidos', async function(done) {
-            const data = { nombre: 'Luis', email: 'luis@mail.com', telefono: '123', direccion: 'Calle 1' };
-            const user = await window.RegistroLogic.registerUser(data);
-            expect(user.email).toBe('luis@mail.com');
-            expect(user.id).toBeDefined();
-            expect(user.fechaRegistro).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-            done();
-        });
-
-        it('⚠️ debe seguir funcionando si faltan campos opcionales', async function(done) {
-            const data = { nombre: 'Ana', email: 'ana@mail.com' };
-            const user = await window.RegistroLogic.registerUser(data);
-            expect(user.nombre).toBe('Ana');
-            done();
-        });
-
-        it('🚫 debe ser una promesa', function() {
-            const result = window.RegistroLogic.registerUser({});
-            expect(result instanceof Promise).toBeTrue();
-        });
-    });
-
-    // ----------------------------------------
-    // handleSubmit()
-    // ----------------------------------------
-    describe('handleSubmit', function() {
-        it('✅ debe retornar éxito si los datos son válidos', async function(done) {
-            const data = { password: 'abcdef', confirmPassword: 'abcdef' };
-            const result = await window.RegistroLogic.handleSubmit(data, async () => ({ nombre: 'Nuevo' }));
-            expect(result.success).toBeTrue();
-            done();
-        });
-
-        it('⚠️ debe retornar error si las contraseñas no coinciden', async function(done) {
-            const data = { password: 'a', confirmPassword: 'b' };
-            const result = await window.RegistroLogic.handleSubmit(data, async () => ({}));
-            expect(result.success).toBeFalse();
+            expect(result.valid).toBe(false);
             expect(result.error).toContain('no coinciden');
-            done();
         });
 
-        it('🚫 debe capturar excepciones del registro', async function(done) {
-            const data = { password: 'abcdef', confirmPassword: 'abcdef' };
-            const result = await window.RegistroLogic.handleSubmit(data, async () => { throw new Error('Falla'); });
-            expect(result.success).toBeFalse();
-            expect(result.error).toContain('Error en el registro');
-            done();
+        test('rechaza contraseñas demasiado cortas', () => {
+            const result = logic.validateForm({
+                password: 'abc',
+                confirmPassword: 'abc'
+            });
+
+            expect(result.valid).toBe(false);
+            expect(result.error).toContain('6 caracteres');
         });
+
     });
+
+    describe('registerUser - simulación antigua', () => {
+
+        test('genera un usuario simulado con datos válidos', async () => {
+            const user = await logic.registerUser({
+                nombre: 'Luis',
+                email: 'luis@example.com',
+                telefono: '123456789',
+                direccion: 'Dirección de prueba'
+            });
+
+            expect(user.email).toBe('luis@example.com');
+            expect(user.id).toBeDefined();
+
+            expect(user.fechaRegistro)
+                .toMatch(/^\d{4}-\d{2}-\d{2}$/);
+
+            expect(user).not.toHaveProperty('password');
+        });
+
+        test('permite omitir campos opcionales', async () => {
+            const user = await logic.registerUser({
+                nombre: 'Ana',
+                email: 'ana@example.com'
+            });
+
+            expect(user.nombre).toBe('Ana');
+            expect(user.email).toBe('ana@example.com');
+        });
+
+        test('retorna una promesa que resuelve correctamente', async () => {
+            const promise = logic.registerUser({});
+
+            expect(promise).toBeInstanceOf(Promise);
+
+            await expect(promise).resolves.toEqual(
+                expect.objectContaining({
+                    id: expect.any(Number)
+                })
+            );
+        });
+
+    });
+
+    describe('handleSubmit', () => {
+
+        test('retorna éxito cuando el registro es válido', async () => {
+            const data = {
+                password: 'abcdef',
+                confirmPassword: 'abcdef'
+            };
+
+            const user = {
+                nombre: 'Nuevo usuario'
+            };
+
+            const register = jest.fn()
+                .mockResolvedValue(user);
+
+            const result = await logic.handleSubmit(
+                data,
+                register
+            );
+
+            expect(result.success).toBe(true);
+            expect(result.user).toEqual(user);
+            expect(register).toHaveBeenCalledWith(data);
+        });
+
+        test('rechaza contraseñas diferentes sin ejecutar el registro', async () => {
+            const register = jest.fn();
+
+            const result = await logic.handleSubmit(
+                {
+                    password: 'abcdef',
+                    confirmPassword: '123456'
+                },
+                register
+            );
+
+            expect(result.success).toBe(false);
+            expect(result.error).toContain('no coinciden');
+            expect(register).not.toHaveBeenCalled();
+        });
+
+        test('captura excepciones durante el registro', async () => {
+            const register = jest.fn()
+                .mockRejectedValue(new Error('Falla simulada'));
+
+            const result = await logic.handleSubmit(
+                {
+                    password: 'abcdef',
+                    confirmPassword: 'abcdef'
+                },
+                register
+            );
+
+            expect(result.success).toBe(false);
+
+            expect(result.error)
+                .toContain('Error en el registro');
+        });
+
+    });
+
 });

@@ -1,134 +1,184 @@
-// src/pages/Login.jsx (actualizado)
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { isAdminRole } from '../utils/roles';
+import AuthLayout from '../components/AuthLayout';
+import PasswordInput from '../components/PasswordInput';
+import cyberpunk from '../assets/gaming/cyberpunk.jpg';
 
 export default function Login() {
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-  const { login } = useAuth();
+    const [formData, setFormData] = useState({
+        email: '',
+        password: ''
+    });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: value
-    }));
-    if (error) setError('');
-  };
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+    const navigate = useNavigate();
+    const { login } = useAuth();
 
-    if (!formData.email || !formData.password) {
-      setError('Por favor, completa todos los campos');
-      setLoading(false);
-      return;
-    }
+    const handleChange = event => {
+        const { name, value } = event.target;
 
-    try {
-      const result = await login(formData.email, formData.password);
-      
-      if (result.success) {
-        // Redirigir según el rol del usuario
-        const user = result.data.user;
-        if (isAdminRole(user.rol)) {
-          navigate('/admin/dashboard');
-        } else {
-          navigate('/');
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
+
+        if (error) setError('');
+    };
+
+    const handleSubmit = async event => {
+        event.preventDefault();
+
+        if (loading) return;
+
+        setError('');
+
+        const email = formData.email.trim().toLowerCase();
+
+        if (!email || !formData.password) {
+            setError('Por favor, completa todos los campos.');
+            return;
         }
-      } else {
-        setError(result.error);
-      }
-    } catch (err) {
-      setError('Error al iniciar sesión. Intenta nuevamente.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  return (
-    <div className="container mt-5">
-      <div className="row justify-content-center">
-        <div className="col-md-6">
-          <div className="card">
-            <div className="card-header bg-primary text-white">
-              <h4 className="mb-0">🔐 Iniciar Sesión</h4>
-            </div>
-            <div className="card-body">
-              <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                  <label htmlFor="email" className="form-label">Correo Electrónico</label>
-                  <input
-                    type="email"
-                    className="form-control"
-                    id="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    placeholder="usuario@ejemplo.com"
-                    disabled={loading}
-                    required
-                  />
+        setLoading(true);
+
+        try {
+            const result = await login(
+                email,
+                formData.password
+            );
+
+            if (result.success) {
+                const user = result.data.user;
+
+                navigate(
+                    isAdminRole(user.rol)
+                        ? '/admin/dashboard'
+                        : '/',
+                    { replace: true }
+                );
+            } else {
+                setError(
+                    result.error ||
+                    'No fue posible iniciar sesión.'
+                );
+            }
+        } catch (err) {
+            setError(
+                'Error al iniciar sesión. Intenta nuevamente.'
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <AuthLayout
+            image={cyberpunk}
+            imageTitle="Tu próxima aventura comienza aquí."
+            imageDescription="Explora el universo gaming y lleva tu experiencia al siguiente nivel."
+            imageCaption="Cyberpunk 2077"
+            title="Bienvenido de vuelta"
+            subtitle="Inicia sesión para continuar tu aventura."
+        >
+            <form
+                className="lu-auth-form"
+                onSubmit={handleSubmit}
+                aria-busy={loading}
+            >
+                <div className="lu-auth-field">
+
+                    <label htmlFor="login-email">
+                        Correo electrónico
+                    </label>
+
+                    <input
+                        id="login-email"
+                        type="email"
+                        name="email"
+                        className="lu-input"
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="usuario@ejemplo.cl"
+                        autoComplete="email"
+                        disabled={loading}
+                        required
+                    />
+
                 </div>
 
-                <div className="mb-3">
-                  <label htmlFor="password" className="form-label">Contraseña</label>
-                  <input
-                    type="password"
-                    className="form-control"
-                    id="password"
+                <PasswordInput
+                    id="login-password"
                     name="password"
+                    label="Contraseña"
                     value={formData.password}
                     onChange={handleChange}
-                    placeholder="Ingresa tu contraseña"
                     disabled={loading}
-                    required
-                  />
-                </div>
+                />
 
                 {error && (
-                  <div className="alert alert-danger">
-                    {error}
-                  </div>
+                    <div
+                        className="lu-auth-error"
+                        role="alert"
+                    >
+                        {error}
+                    </div>
                 )}
 
-                <button 
-                  type="submit" 
-                  className="btn btn-primary w-100"
-                  disabled={loading}
+                <button
+                    type="submit"
+                    className="lu-btn lu-btn-primary lu-btn-block"
+                    disabled={loading}
                 >
-                  {loading ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                      Iniciando Sesión...
-                    </>
-                  ) : (
-                    'Iniciar Sesión'
-                  )}
-                </button>
-              </form>
+                    {loading && (
+                        <span
+                            className="lu-auth-spinner"
+                            aria-hidden="true"
+                        />
+                    )}
 
-              <div className="mt-3 text-center">
-                <p className="mb-2">
-                  ¿No tienes cuenta? <Link to="/registro">Regístrate aquí</Link>
+                    {loading
+                        ? 'Iniciando sesión...'
+                        : 'Iniciar sesión'}
+                </button>
+
+            </form>
+
+            <div className="lu-auth-footer">
+
+                <p>
+                    ¿No tienes cuenta?{' '}
+                    <Link to="/registro">
+                        Regístrate
+                    </Link>
                 </p>
-                <p className="mb-0">
-                  <Link to="/admin/login">¿Eres administrador? Accede aquí</Link>
-                </p>
-              </div>
+
+                <div className="lu-auth-divider" />
+
+                <Link
+                    to="/admin/login"
+                    className="lu-auth-admin-link"
+                >
+                    <svg
+                        width="17"
+                        height="17"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" />
+                        <path d="m9 12 2 2 4-4" />
+                    </svg>
+
+                    Acceso administrativo
+                </Link>
+
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+        </AuthLayout>
+    );
 }

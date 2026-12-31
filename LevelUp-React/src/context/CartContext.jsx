@@ -1,205 +1,405 @@
-// src/context/CartContext.jsx (VERSIÓN CORREGIDA)
-import React, { createContext, useState, useContext, useCallback, useMemo } from 'react';
+import React, {
+  createContext,
+  useState,
+  useContext,
+  useCallback,
+  useMemo,
+  useEffect
+} from 'react';
 
-// Crear el contexto
 export const CartContext = createContext();
 
-export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
+const STORAGE_KEY = 'cart';
 
-  // ✅ AGREGAR ESTA FUNCIÓN: getTotal (alias para subtotal o totalWithTax)
-  const getTotal = useCallback(() => {
-    return cart.reduce((total, item) => {
-      const price = parseFloat(item.precio || item.price || 0);
-      const quantity = item.quantity || 1;
-      return total + (price * quantity);
-    }, 0);
-  }, [cart]);
+// VALIDATION HELPERS
 
-  // Función mejorada para agregar productos al carrito
-  const addToCart = useCallback((product) => {
-    setCart(prevCart => {
-      // Verificar si el producto ya está en el carrito
-      const existingProductIndex = prevCart.findIndex(item => item.id === product.id);
-      
-      if (existingProductIndex >= 0) {
-        // Si existe, aumentar la cantidad
-        const updatedCart = [...prevCart];
-        const existingProduct = updatedCart[existingProductIndex];
-        updatedCart[existingProductIndex] = {
-          ...existingProduct,
-          quantity: (existingProduct.quantity || 1) + 1,
-          updatedAt: new Date().toISOString()
-        };
-        return updatedCart;
-      } else {
-        // Si no existe, agregar nuevo producto con cantidad inicial
-        const newProduct = {
-          ...product,
-          quantity: product.quantity || 1,
-          addedAt: new Date().toISOString()
-        };
-        return [...prevCart, newProduct];
-      }
-    });
-  }, []);
+const getValidQuantity = value => {
+  if (
+    typeof value !== 'number' &&
+    typeof value !== 'string'
+  ) {
+    return null;
+  }
 
-  // Función para eliminar producto por ID
-  const removeFromCart = useCallback((productId) => {
-    setCart(prevCart => prevCart.filter(item => item.id !== productId));
-  }, []);
+  if (String(value).trim() === '') return null;
 
-  // Función para actualizar cantidad de un producto
-  const updateQuantity = useCallback((productId, newQuantity) => {
-    if (newQuantity < 1) {
-      removeFromCart(productId);
+  const quantity = Number(value);
+
+  return Number.isSafeInteger(quantity) && quantity >= 0
+    ? quantity
+    : null;
+};
+
+const getValidStock = value => {
+  return getValidQuantity(value) ?? 0;
+};
+
+const getValidPrice = product => {
+  const value = product.precio ?? product.price;
+
+  if (
+    value == null ||
+    String(value).trim() === ''
+  ) {
+    return null;
+  }
+
+  const price = Number(value);
+
+  return Number.isFinite(price) && price >= 0
+    ? price
+    : null;
+};
+
+const normalizeCart = items => {
+  if (!Array.isArray(items)) return [];
+
+  const products = new Map();
+
+  items.forEach(item => {
+    if (!item || item.id == null) return;
+
+    const stock = getValidStock(item.stock);
+    const price = getValidPrice(item);
+
+    const quantity = getValidQuantity(
+      item.quantity ?? item.cantidad ?? 1
+    );
+
+    if (
+      stock === 0 ||
+      price === null ||
+      quantity === null ||
+      quantity === 0
+    ) {
       return;
     }
 
-    setCart(prevCart => 
-      prevCart.map(item => 
-        item.id === productId 
-          ? { ...item, quantity: newQuantity, updatedAt: new Date().toISOString() }
-          : item
-      )
-    );
-  }, [removeFromCart]);
+    const previous = products.get(item.id);
 
-  // Función para incrementar cantidad
-  const incrementQuantity = useCallback((productId) => {
-    setCart(prevCart => 
-      prevCart.map(item => 
-        item.id === productId 
-          ? { ...item, quantity: (item.quantity || 1) + 1, updatedAt: new Date().toISOString() }
-          : item
-      )
+    const validQuantity = Math.min(
+      (previous?.quantity ?? 0) + quantity,
+      stock
     );
-  }, []);
 
-  // Función para decrementar cantidad
-  const decrementQuantity = useCallback((productId) => {
-    setCart(prevCart => 
-      prevCart.map(item => {
-        if (item.id === productId) {
-          const newQuantity = (item.quantity || 1) - 1;
-          if (newQuantity < 1) {
-            return null;
-          }
-          return { ...item, quantity: newQuantity, updatedAt: new Date().toISOString() };
+    products.set(item.id, {
+      ...item,
+      stock,
+      precio: price,
+      quantity: validQuantity,
+      cantidad: validQuantity
+    });
+  });
+
+  return Array.from(products.values());
+};
+
+// STORAGE
+
+const readStoredCart = () => {
+  try {
+    const savedCart = localStorage.getItem(STORAGE_KEY);
+
+    if (!savedCart) return [];
+
+    return normalizeCart(JSON.parse(savedCart));
+  } catch (error) {
+    console.error('Error al recuperar el carrito:', error);
+    return [];
+  }
+};
+
+// PROVIDER
+
+export const CartProvider = ({ children }) => {
+  const [cart, setCart] = useState(readStoredCart);
+
+  // ADD PRODUCT
+
+  const addToCart = useCallback(product => {
+    if (!product || product.id == null) return;
+
+    const stock = getValidStock(product.stock);
+    const price = getValidPrice(product);
+
+    const requestedQuantity = getValidQuantity(
+      product.quantity ?? 1
+    );
+
+    if (
+      stock === 0 ||
+      price === null ||
+      requestedQuantity === null ||
+      requestedQuantity === 0
+    ) {
+      return;
+    }
+
+    setCart(prevCart => {
+      const existingProduct = prevCart.find(
+        item => item.id === product.id
+      );
+
+      const now = new Date().toISOString();
+
+      if (existingProduct) {
+        const quantity = Math.min(
+          existingProduct.quantity + requestedQuantity,
+          stock
+        );
+
+        return prevCart.map(item =>
+          item.id === product.id
+            ? {
+                ...item,
+                ...product,
+                stock,
+                precio: price,
+                quantity,
+                cantidad: quantity,
+                addedAt: item.addedAt ?? now,
+                updatedAt: now
+              }
+            : item
+        );
+      }
+
+      const quantity = Math.min(
+        requestedQuantity,
+        stock
+      );
+
+      return [
+        ...prevCart,
+        {
+          ...product,
+          stock,
+          precio: price,
+          quantity,
+          cantidad: quantity,
+          addedAt: now
         }
-        return item;
-      }).filter(Boolean)
+      ];
+    });
+  }, []);
+
+  // REMOVE PRODUCT
+
+  const removeFromCart = useCallback(productId => {
+    setCart(prevCart =>
+      prevCart.filter(item => item.id !== productId)
     );
   }, []);
 
-  // Función para vaciar el carrito
+  // UPDATE QUANTITY
+
+  const updateQuantity = useCallback(
+    (productId, newQuantity) => {
+      const quantity = getValidQuantity(newQuantity);
+
+      if (quantity === null) return;
+
+      if (quantity === 0) {
+        removeFromCart(productId);
+        return;
+      }
+
+      setCart(prevCart =>
+        prevCart.map(item => {
+          if (item.id !== productId) return item;
+
+          const stock = getValidStock(item.stock);
+
+          if (stock === 0) return item;
+
+          const validQuantity = Math.min(
+            quantity,
+            stock
+          );
+
+          return {
+            ...item,
+            quantity: validQuantity,
+            cantidad: validQuantity,
+            updatedAt: new Date().toISOString()
+          };
+        })
+      );
+    },
+    [removeFromCart]
+  );
+
+  // INCREMENT QUANTITY
+
+  const incrementQuantity = useCallback(productId => {
+    setCart(prevCart =>
+      prevCart.map(item => {
+        if (item.id !== productId) return item;
+
+        const stock = getValidStock(item.stock);
+
+        if (item.quantity >= stock) return item;
+
+        const quantity = item.quantity + 1;
+
+        return {
+          ...item,
+          quantity,
+          cantidad: quantity,
+          updatedAt: new Date().toISOString()
+        };
+      })
+    );
+  }, []);
+
+  // DECREMENT QUANTITY
+
+  const decrementQuantity = useCallback(productId => {
+    setCart(prevCart =>
+      prevCart
+        .map(item => {
+          if (item.id !== productId) return item;
+
+          const quantity = item.quantity - 1;
+
+          if (quantity < 1) return null;
+
+          return {
+            ...item,
+            quantity,
+            cantidad: quantity,
+            updatedAt: new Date().toISOString()
+          };
+        })
+        .filter(Boolean)
+    );
+  }, []);
+
+  // CLEAR CART
+
   const clearCart = useCallback(() => {
     setCart([]);
   }, []);
 
-  // Función para verificar si un producto está en el carrito
-  const isInCart = useCallback((productId) => {
-    return cart.some(item => item.id === productId);
-  }, [cart]);
+  // PRODUCT QUERIES
 
-  // Calcular el total de productos (suma de cantidades)
+  const isInCart = useCallback(
+    productId =>
+      cart.some(item => item.id === productId),
+    [cart]
+  );
+
+  const getProductQuantity = useCallback(
+    productId => {
+      const product = cart.find(
+        item => item.id === productId
+      );
+
+      return product?.quantity ?? 0;
+    },
+    [cart]
+  );
+
+  // TOTALS
+
   const totalItems = useMemo(() => {
-    return cart.reduce((total, item) => total + (item.quantity || 1), 0);
+    return cart.reduce(
+      (total, item) => total + item.quantity,
+      0
+    );
   }, [cart]);
 
-  // Calcular el subtotal (suma de precios * cantidad)
   const subtotal = useMemo(() => {
     return cart.reduce((total, item) => {
-      const price = parseFloat(item.precio || item.price || 0);
-      const quantity = item.quantity || 1;
-      return total + (price * quantity);
+      const price = getValidPrice(item) ?? 0;
+
+      return total + price * item.quantity;
     }, 0);
   }, [cart]);
 
-  // Calcular el total con impuestos (ejemplo: 19% IVA)
-  const totalWithTax = useMemo(() => {
-    const taxRate = 0.19;
-    return subtotal * (1 + taxRate);
-  }, [subtotal]);
+  const getTotal = useCallback(
+    () => subtotal,
+    [subtotal]
+  );
 
-  // Obtener la cantidad de un producto específico
-  const getProductQuantity = useCallback((productId) => {
-    const product = cart.find(item => item.id === productId);
-    return product ? (product.quantity || 1) : 0;
-  }, [cart]);
+  // Legacy compatibility.
+  // Do not add extra taxes to checkout prices.
 
-  // Obtener estadísticas del carrito
+  const totalWithTax = subtotal;
+
   const cartStats = useMemo(() => ({
     totalItems,
     subtotal: subtotal.toFixed(2),
-    tax: (subtotal * 0.19).toFixed(2),
+    tax: '0.00',
     total: totalWithTax.toFixed(2),
     itemsCount: cart.length,
     isEmpty: cart.length === 0
-  }), [cart.length, totalItems, subtotal, totalWithTax]);
+  }), [
+    cart.length,
+    totalItems,
+    subtotal,
+    totalWithTax
+  ]);
 
-  // Guardar carrito en localStorage
+  // PERSISTENCE
+
   const saveCartToLocalStorage = useCallback(() => {
     try {
-      localStorage.setItem('cart', JSON.stringify(cart));
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(cart)
+      );
     } catch (error) {
-      console.error('Error al guardar carrito en localStorage:', error);
+      console.error(
+        'Error al guardar el carrito:',
+        error
+      );
     }
   }, [cart]);
 
-  // Cargar carrito desde localStorage
   const loadCartFromLocalStorage = useCallback(() => {
     try {
-      const savedCart = localStorage.getItem('cart');
-      if (savedCart) {
-        const parsedCart = JSON.parse(savedCart);
-        if (Array.isArray(parsedCart)) {
-          setCart(parsedCart);
-          return true;
-        }
-      }
+      const savedCart = localStorage.getItem(
+        STORAGE_KEY
+      );
+
+      if (!savedCart) return false;
+
+      const parsedCart = JSON.parse(savedCart);
+
+      if (!Array.isArray(parsedCart)) return false;
+
+      setCart(normalizeCart(parsedCart));
+
+      return true;
     } catch (error) {
-      console.error('Error al cargar carrito desde localStorage:', error);
+      console.error(
+        'Error al cargar el carrito:',
+        error
+      );
+
+      return false;
     }
-    return false;
   }, []);
 
-  // Persistir automáticamente
-  React.useEffect(() => {
+  useEffect(() => {
     saveCartToLocalStorage();
-  }, [cart, saveCartToLocalStorage]);
+  }, [saveCartToLocalStorage]);
 
-  // Cargar carrito al montar
-  React.useEffect(() => {
-    loadCartFromLocalStorage();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // LEGACY COMPATIBILITY
 
-  // ✅ AGREGAR: Alias para cartItems (compatibilidad)
-  const cartItems = cart;
+  const cartItems = useMemo(
+    () =>
+      cart.map(item => ({
+        ...item,
+        cantidad: item.quantity
+      })),
+    [cart]
+  );
 
-  // Valor del contexto
+  // CONTEXT VALUE
+
   const contextValue = useMemo(() => ({
-    // ✅ AGREGAR: cartItems para compatibilidad con Pedido.js
-    cartItems,        // Alias para cart
-    cart,             // Original
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-    incrementQuantity,
-    decrementQuantity,
-    clearCart,
-    isInCart,
-    getProductQuantity,
-    totalItems,
-    subtotal,
-    totalWithTax,
-    // ✅ AGREGAR: getTotal para compatibilidad con Pedido.js
-    getTotal,         // Función que necesita Pedido.js
-    cartStats,
-    saveCartToLocalStorage,
-    loadCartFromLocalStorage
-    }), [
     cartItems,
     cart,
     addToCart,
@@ -213,7 +413,25 @@ export const CartProvider = ({ children }) => {
     totalItems,
     subtotal,
     totalWithTax,
-    getTotal,         // Incluir en dependencias
+    getTotal,
+    cartStats,
+    saveCartToLocalStorage,
+    loadCartFromLocalStorage
+  }), [
+    cartItems,
+    cart,
+    addToCart,
+    removeFromCart,
+    updateQuantity,
+    incrementQuantity,
+    decrementQuantity,
+    clearCart,
+    isInCart,
+    getProductQuantity,
+    totalItems,
+    subtotal,
+    totalWithTax,
+    getTotal,
     cartStats,
     saveCartToLocalStorage,
     loadCartFromLocalStorage
@@ -226,39 +444,47 @@ export const CartProvider = ({ children }) => {
   );
 };
 
-// Hook personalizado mejorado
+// CUSTOM HOOK
+
 export const useCart = () => {
   const context = useContext(CartContext);
-  
+
   if (!context) {
     throw new Error(
-      'useCart debe ser usado dentro de un CartProvider. ' +
-      'Asegúrate de que tu aplicación esté envuelta con <CartProvider> en App.jsx'
+      'useCart debe ser usado dentro de un CartProvider.'
     );
   }
-  
+
   return context;
 };
 
-// Hook adicional para productos específicos
-export const useCartProduct = (productId) => {
-  const { cart, isInCart, getProductQuantity, updateQuantity, removeFromCart } = useCart();
-  
-  const product = useMemo(() => 
-    cart.find(item => item.id === productId), 
+// PRODUCT HOOK
+
+export const useCartProduct = productId => {
+  const {
+    cart,
+    isInCart,
+    getProductQuantity,
+    updateQuantity,
+    removeFromCart
+  } = useCart();
+
+  const product = useMemo(
+    () => cart.find(item => item.id === productId),
     [cart, productId]
   );
-  
-  const quantity = useMemo(() => 
-    getProductQuantity(productId), 
+
+  const quantity = useMemo(
+    () => getProductQuantity(productId),
     [getProductQuantity, productId]
   );
-  
+
   return {
     product,
     isInCart: isInCart(productId),
     quantity,
-    updateQuantity: (newQuantity) => updateQuantity(productId, newQuantity),
+    updateQuantity: newQuantity =>
+      updateQuantity(productId, newQuantity),
     remove: () => removeFromCart(productId)
   };
 };

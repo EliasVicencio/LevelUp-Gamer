@@ -1,177 +1,263 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { authService } from '../services/AuthService';
-import '../utils/Carrito.logic.js';
+
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+import '../styles/carrito.css';
+
+const formatPrice = value =>
+    new Intl.NumberFormat('es-CL', {
+        style: 'currency',
+        currency: 'CLP',
+        maximumFractionDigits: 0
+    }).format(value);
 
 export default function Carrito() {
-    const [carrito, setCarrito] = useState([]);
-    const navigate = useNavigate();
+    const {
+        cart,
+        totalItems,
+        subtotal,
+        incrementQuantity,
+        decrementQuantity,
+        removeFromCart,
+        clearCart
+    } = useCart();
 
-    // Verificar autenticación y cargar carrito
-    useEffect(() => {
-        if (!authService.isAuthenticated()) {
-            navigate('/login');
-            return;
+    const handleClear = () => {
+        if (window.confirm('¿Quieres vaciar tu carrito?')) {
+            clearCart();
         }
-        
-        const carritoGuardado = JSON.parse(localStorage.getItem('carrito')) || [];
-        setCarrito(carritoGuardado);
-    }, [navigate]);
-
-    // Guardar carrito en localStorage cuando cambie
-    useEffect(() => {
-        localStorage.setItem('carrito', JSON.stringify(carrito));
-    }, [carrito]);
-
-    const aumentarCantidad = (id) => {
-        setCarrito(window.CarritoLogic.aumentarCantidad(carrito, id));
     };
-
-    const disminuirCantidad = (id) => {
-        setCarrito(window.CarritoLogic.disminuirCantidad(carrito, id));
-    };
-
-    const eliminarDelCarrito = (id) => {
-        setCarrito(window.CarritoLogic.eliminarDelCarrito(carrito, id));
-    };
-
-    const vaciarCarrito = () => {
-        setCarrito(window.CarritoLogic.vaciarCarrito());
-    };
-
-    const calcularTotal = () => {
-        return window.CarritoLogic.calcularTotal(carrito);
-    };
-
-    const procederAlPago = () => {
-        if (carrito.length === 0) {
-            alert('El carrito está vacío');
-            return;
-        }
-        alert('¡Funcionalidad de pago en desarrollo!');
-    };
-
-    const user = authService.getCurrentUser();
 
     return (
-        <div className="container mt-4">
-            <div className="row">
-                <div className="col-md-8">
-                    <div className="card">
-                        <div className="card-header">
-                            <h2 className="mb-0">🛒 Carrito de Compras</h2>
-                            <small className="text-muted">Usuario: {user?.nombre}</small>
-                        </div>
-                        <div className="card-body">
-                            {carrito.length === 0 ? (
-                                <div className="text-center py-4">
-                                    <p className="text-muted">El carrito está vacío</p>
-                                    <button 
-                                        className="btn btn-primary"
-                                        onClick={() => navigate('/productos')}
-                                    >
-                                        Ir a Productos
-                                    </button>
-                                </div>
-                            ) : (
-                                <>
-                                    <div className="table-responsive">
-                                        <table className="table">
-                                            <thead>
-                                                <tr>
-                                                    <th>Producto</th>
-                                                    <th>Precio</th>
-                                                    <th>Cantidad</th>
-                                                    <th>Subtotal</th>
-                                                    <th>Acciones</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {carrito.map(item => (
-                                                    <tr key={item.id}>
-                                                        <td>
-                                                            <strong>{item.nombre}</strong>
-                                                        </td>
-                                                        <td>${item.precio.toLocaleString()}</td>
-                                                        <td>
-                                                            <div className="btn-group">
-                                                                <button 
-                                                                    className="btn btn-outline-secondary btn-sm"
-                                                                    onClick={() => disminuirCantidad(item.id)}
-                                                                >
-                                                                    -
-                                                                </button>
-                                                                <span className="px-3">{item.cantidad}</span>
-                                                                <button 
-                                                                    className="btn btn-outline-secondary btn-sm"
-                                                                    onClick={() => aumentarCantidad(item.id)}
-                                                                >
-                                                                    +
-                                                                </button>
-                                                            </div>
-                                                        </td>
-                                                        <td>${(item.precio * item.cantidad).toLocaleString()}</td>
-                                                        <td>
-                                                            <button 
-                                                                className="btn btn-danger btn-sm"
-                                                                onClick={() => eliminarDelCarrito(item.id)}
-                                                            >
-                                                                Eliminar
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    
-                                    <div className="d-flex justify-content-between align-items-center mt-3">
-                                        <button 
-                                            className="btn btn-outline-danger"
-                                            onClick={vaciarCarrito}
-                                        >
-                                            Vaciar Carrito
-                                        </button>
-                                        <div className="text-end">
-                                            <h4>Total: ${calcularTotal().toLocaleString()}</h4>
-                                            <button 
-                                                className="btn btn-success btn-lg"
-                                                onClick={procederAlPago}
-                                            >
-                                                Proceder al Pago
-                                            </button>
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    </div>
+        <main className="lu-page lu-cart">
+            <div className="lu-container">
+
+                <div className="lu-cart-heading">
+                    <span className="lu-eyebrow">
+                        Tu próximo nivel
+                    </span>
+
+                    <h1>Mi carrito</h1>
+
+                    <p>
+                        Revisa tus productos antes de continuar.
+                    </p>
                 </div>
-                
-                {/* Resumen del pedido */}
-                {carrito.length > 0 && (
-                    <div className="col-md-4">
-                        <div className="card">
-                            <div className="card-header">
-                                <h5 className="mb-0">Resumen del Pedido</h5>
-                            </div>
-                            <div className="card-body">
-                                <p><strong>Productos:</strong> {carrito.reduce((acc, item) => acc + item.cantidad, 0)}</p>
-                                <p><strong>Subtotal:</strong> ${calcularTotal().toLocaleString()}</p>
-                                <p><strong>Envío:</strong> $0</p>
-                                <hr />
-                                <h5>Total: ${calcularTotal().toLocaleString()}</h5>
-                                <button 
-                                    className="btn btn-primary w-100 mt-3"
-                                    onClick={procederAlPago}
+
+                {cart.length === 0 ? (
+                    <section className="lu-cart-empty">
+                        <div className="lu-cart-empty-icon">
+                            <svg
+                                width="48"
+                                height="48"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.5"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M3 3h2l3 13h11l3-10H6" />
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="19" cy="21" r="1" />
+                            </svg>
+                        </div>
+
+                        <h2>Tu carrito está vacío</h2>
+
+                        <p>
+                            Descubre nuestro catálogo y encuentra
+                            tu próximo producto gamer.
+                        </p>
+
+                        <Link
+                            to="/productos"
+                            className="lu-btn lu-btn-primary"
+                        >
+                            Explorar catálogo
+                        </Link>
+                    </section>
+                ) : (
+                    <div className="lu-cart-layout">
+
+                        <section
+                            className="lu-cart-products"
+                            aria-label="Productos del carrito"
+                        >
+                            {cart.map(item => {
+                                const quantity = item.quantity;
+                                const price = Number(
+                                    item.precio ?? item.price ?? 0
+                                );
+
+                                const stock = Number(item.stock);
+
+                                const canIncrease =
+                                    Number.isFinite(stock) &&
+                                    quantity < stock;
+
+                                return (
+                                    <article
+                                        key={item.id}
+                                        className="lu-cart-item"
+                                    >
+                                        <div className="lu-cart-visual">
+                                            <svg
+                                                width="42"
+                                                height="42"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.5"
+                                                strokeLinecap="round"
+                                                aria-hidden="true"
+                                            >
+                                                <rect
+                                                    x="2"
+                                                    y="6"
+                                                    width="20"
+                                                    height="12"
+                                                    rx="5"
+                                                />
+                                                <path d="M7 10v4M5 12h4M15 12h.01M19 10h.01" />
+                                            </svg>
+                                        </div>
+
+                                        <div className="lu-cart-info">
+                                            <span className="lu-cart-code">
+                                                {item.codigo}
+                                            </span>
+
+                                            <h2>{item.nombre}</h2>
+
+                                            <p>
+                                                {formatPrice(price)}
+                                                {' '}/ unidad
+                                            </p>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            className="lu-cart-remove"
+                                            aria-label={`Eliminar ${item.nombre}`}
+                                            onClick={() =>
+                                                removeFromCart(item.id)
+                                            }
+                                        >
+                                            <svg
+                                                width="20"
+                                                height="20"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.7"
+                                                strokeLinecap="round"
+                                                aria-hidden="true"
+                                            >
+                                                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" />
+                                            </svg>
+                                        </button>
+
+                                        <div className="lu-cart-item-bottom">
+                                            <div className="lu-cart-quantity">
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Disminuir cantidad de ${item.nombre}`}
+                                                    onClick={() =>
+                                                        decrementQuantity(item.id)
+                                                    }
+                                                >
+                                                    −
+                                                </button>
+
+                                                <span>{quantity}</span>
+
+                                                <button
+                                                    type="button"
+                                                    aria-label={`Aumentar cantidad de ${item.nombre}`}
+                                                    disabled={!canIncrease}
+                                                    onClick={() =>
+                                                        incrementQuantity(item.id)
+                                                    }
+                                                >
+                                                    +
+                                                </button>
+                                            </div>
+
+                                            <div className="lu-cart-item-total">
+                                                {formatPrice(price * quantity)}
+                                            </div>
+                                        </div>
+
+                                        {Number.isFinite(stock) &&
+                                            quantity >= stock && (
+                                                <small className="lu-cart-stock">
+                                                    {quantity > stock
+                                                        ? 'Cantidad superior al stock registrado'
+                                                        : 'Stock máximo alcanzado'}
+                                                </small>
+                                            )}
+                                    </article>
+                                );
+                            })}
+
+                            <div className="lu-cart-actions">
+                                <Link to="/productos">
+                                    ← Seguir comprando
+                                </Link>
+
+                                <button
+                                    type="button"
+                                    onClick={handleClear}
                                 >
-                                    Finalizar Compra
+                                    Vaciar carrito
                                 </button>
                             </div>
-                        </div>
+                        </section>
+
+                        <aside className="lu-cart-summary">
+                            <h2>Resumen del pedido</h2>
+
+                            <div className="lu-cart-summary-row">
+                                <span>Productos</span>
+                                <strong>{totalItems}</strong>
+                            </div>
+
+                            <div className="lu-cart-summary-row">
+                                <span>Subtotal</span>
+                                <strong>
+                                    {formatPrice(subtotal)}
+                                </strong>
+                            </div>
+
+                            <div className="lu-cart-divider" />
+
+                            <span className="lu-cart-total-label">
+                                Total productos
+                            </span>
+
+                            <div className="lu-cart-total">
+                                {formatPrice(subtotal)}
+                            </div>
+
+                            <Link
+                                to="/pedido"
+                                className="lu-btn lu-btn-primary lu-btn-block"
+                            >
+                                Continuar pedido
+                            </Link>
+
+                            <p className="lu-cart-note">
+                                Revisa los datos de tu pedido
+                                antes de finalizar.
+                            </p>
+                        </aside>
+
                     </div>
                 )}
+
             </div>
-        </div>
+        </main>
     );
 }

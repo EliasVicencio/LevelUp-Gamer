@@ -38,9 +38,9 @@ function App() {
         <CartProvider>
           <Router>
             <TokenVerifier>
-              <div className="App">
+              <div className="App lu-app-shell">
                 <NavBar />
-                <div className="main-content" style={{ minHeight: 'calc(100vh - 120px)' }}>
+                <div className="main-content lu-main-content">
                   <Routes>
                     {/* Rutas públicas */}
                     <Route path="/" element={<Home />} />
