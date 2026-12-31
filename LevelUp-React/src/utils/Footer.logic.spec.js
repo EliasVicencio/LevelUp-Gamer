@@ -1,59 +1,75 @@
-// =====================================================
-// 🧪 Tests Jasmine + Karma para FooterLogic
-// =====================================================
-// Cada función tiene 3 casos: válido, nulo, borde
-// =====================================================
+import './Footer.logic';
 
-describe('🧾 FooterLogic', function () {
+describe('FooterLogic', () => {
 
-  // --- getCurrentYear ---
-  it('debería devolver el año actual', function () {
-    var result = window.FooterLogic.getCurrentYear();
-    var current = new Date().getFullYear();
-    expect(result).toBe(current);
-  });
+    describe('getCurrentYear', () => {
 
-  it('debería devolver un número válido', function () {
-    var result = window.FooterLogic.getCurrentYear();
-    expect(typeof result).toBe('number');
-  });
+        test('devuelve el año actual', () => {
+            const result = window.FooterLogic.getCurrentYear();
 
-  it('no debería devolver un año pasado o futuro', function () {
-    var result = window.FooterLogic.getCurrentYear();
-    var current = new Date().getFullYear();
-    expect(result).toBeGreaterThanOrEqual(current);
-    expect(result).toBeLessThanOrEqual(current);
-  });
+            expect(result).toBe(new Date().getFullYear());
+        });
 
-  // --- getContactEmail ---
-  it('debería devolver el email de contacto correcto', function () {
-    var result = window.FooterLogic.getContactEmail();
-    expect(result).toBe('info@levelupgamer.com');
-  });
+        test('devuelve un número válido', () => {
+            const result = window.FooterLogic.getCurrentYear();
 
-  it('debería contener el símbolo @', function () {
-    var result = window.FooterLogic.getContactEmail();
-    expect(result.includes('@')).toBeTrue();
-  });
+            expect(typeof result).toBe('number');
+        });
 
-  it('no debería estar vacío', function () {
-    var result = window.FooterLogic.getContactEmail();
-    expect(result.length).toBeGreaterThan(0);
-  });
+        test('devuelve un año entero', () => {
+            const result = window.FooterLogic.getCurrentYear();
 
-  // --- getSocialNetworks ---
-  it('debería devolver un array de redes sociales', function () {
-    var result = window.FooterLogic.getSocialNetworks();
-    expect(Array.isArray(result)).toBeTrue();
-  });
+            expect(Number.isInteger(result)).toBe(true);
+        });
 
-  it('debería incluir "Facebook"', function () {
-    var result = window.FooterLogic.getSocialNetworks();
-    expect(result).toContain('Facebook');
-  });
+    });
 
-  it('no debería devolver un array vacío', function () {
-    var result = window.FooterLogic.getSocialNetworks();
-    expect(result.length).toBeGreaterThan(0);
-  });
+    describe('getContactEmail', () => {
+
+        test('devuelve el correo de contacto correcto', () => {
+            const result = window.FooterLogic.getContactEmail();
+
+            expect(result).toBe('info@levelupgamer.com');
+        });
+
+        test('devuelve un correo con formato válido', () => {
+            const result = window.FooterLogic.getContactEmail();
+
+            expect(result).toMatch(/^[^\s@]+@[^\s@]+\.[^\s@]+$/);
+        });
+
+        test('no devuelve un correo vacío', () => {
+            const result = window.FooterLogic.getContactEmail();
+
+            expect(result.length).toBeGreaterThan(0);
+        });
+
+    });
+
+    describe('getSocialNetworks', () => {
+
+        test('devuelve un array', () => {
+            const result = window.FooterLogic.getSocialNetworks();
+
+            expect(Array.isArray(result)).toBe(true);
+        });
+
+        test('incluye Facebook', () => {
+            const result = window.FooterLogic.getSocialNetworks();
+
+            expect(result).toContain('Facebook');
+        });
+
+        test('devuelve las redes sociales configuradas', () => {
+            const result = window.FooterLogic.getSocialNetworks();
+
+            expect(result).toEqual([
+                'Facebook',
+                'Twitter',
+                'Instagram'
+            ]);
+        });
+
+    });
+
 });

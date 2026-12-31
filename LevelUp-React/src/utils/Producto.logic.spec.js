@@ -6,6 +6,7 @@
 //  2. Entrada incorrecta/nula
 //  3. Caso borde o duplicado
 // =====================================================
+import './Producto.logic';
 
 describe('🛍️ ProductoLogic', function () {
 
@@ -80,5 +81,13 @@ describe('🛍️ ProductoLogic', function () {
     window.ProductoLogic.guardarCarrito(carrito);
     var stored = JSON.parse(localStorage.getItem('carrito'));
     expect(stored).toEqual(carrito);
+  });
+
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    localStorage.clear();
   });
 });

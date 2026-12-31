@@ -1,0 +1,363 @@
+
+/* LEVELUP GAMER - FOOTER */
+
+.lu-footer {
+    position: relative;
+    width: 100%;
+    padding: 40px 0 24px;
+    margin: 0;
+    border-top: 1px solid var(--lu-border);
+    background: #0a0a0f;
+    color: var(--lu-text);
+    font-family: var(--lu-font);
+    text-align: left;
+}
+
+/* SUPPORT BANNER */
+
+.lu-footer-support {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 48px;
+    padding: 28px 32px;
+    border: 1px solid rgba(0, 255, 136, 0.18);
+    border-radius: var(--lu-radius-lg);
+    background: linear-gradient(
+        110deg,
+        rgba(0, 255, 136, 0.08),
+        #1e1e2e 65%,
+        #16213e
+    );
+}
+
+.lu-footer-support-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-width: 0;
+}
+
+.lu-footer-support-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border: 1px solid rgba(0, 255, 136, 0.2);
+    border-radius: 18px;
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-footer-support h2 {
+    margin: 6px 0;
+    color: var(--lu-text);
+    font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+    font-weight: 750;
+}
+
+.lu-footer-support p {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.9rem;
+}
+
+.lu-footer-support .lu-btn {
+    flex-shrink: 0;
+}
+
+/* FOOTER GRID */
+
+.lu-footer-grid {
+    display: grid;
+    grid-template-columns: 1.5fr 0.8fr 1fr 1.2fr;
+    gap: 40px;
+    padding-bottom: 40px;
+}
+
+.lu-footer-about,
+.lu-footer-column {
+    min-width: 0;
+}
+
+/* BRAND */
+
+.lu-footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    color: var(--lu-text);
+    text-decoration: none;
+}
+
+.lu-footer-brand:hover {
+    color: var(--lu-text);
+}
+
+.lu-footer-brand-icon {
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-footer-brand-text {
+    font-size: 1.8rem;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -1px;
+}
+
+.lu-footer-brand-text > span {
+    color: var(--lu-primary);
+}
+
+.lu-footer-brand-text small {
+    display: block;
+    margin-top: 6px;
+    color: var(--lu-text-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 6px;
+}
+
+.lu-footer-about p {
+    max-width: 340px;
+    margin-bottom: 20px;
+    color: var(--lu-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.8;
+}
+
+.lu-footer-slogan {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--lu-primary);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.lu-footer-slogan > span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lu-primary);
+    box-shadow: 0 0 10px var(--lu-primary);
+}
+
+/* LINKS */
+
+.lu-footer-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.lu-footer-column h3 {
+    margin: 0 0 8px;
+    color: var(--lu-text);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.lu-footer-column a {
+    max-width: 100%;
+    color: var(--lu-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.6;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--lu-transition);
+}
+
+.lu-footer-column a:hover {
+    color: var(--lu-primary);
+}
+
+.lu-footer-email {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.lu-footer-email svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--lu-primary);
+}
+
+/* SOCIAL NETWORKS */
+
+.lu-footer-social {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.lu-footer-social > span {
+    color: var(--lu-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.lu-footer-social-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.lu-footer-social-names > span {
+    padding: 5px 9px;
+    border: 1px solid var(--lu-border);
+    border-radius: 8px;
+    background: var(--lu-surface);
+    color: var(--lu-text-muted);
+    font-size: 0.7rem;
+}
+
+/* BOTTOM */
+
+.lu-footer-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--lu-border);
+}
+
+.lu-footer-bottom p {
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.75rem;
+}
+
+.lu-footer-security {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--lu-text-muted);
+    font-size: 0.75rem;
+}
+
+.lu-footer-security svg {
+    flex-shrink: 0;
+    color: var(--lu-primary);
+}
+
+.lu-footer-top {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--lu-border);
+    border-radius: 10px;
+    background: var(--lu-surface);
+    color: var(--lu-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.lu-footer-top:hover {
+    border-color: var(--lu-primary);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-footer :focus-visible {
+    outline: 2px solid var(--lu-primary);
+    outline-offset: 4px;
+}
+
+/* TABLETS */
+
+@media (max-width: 1100px) {
+    .lu-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 32px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    .lu-footer {
+        padding-block: 24px;
+    }
+
+    .lu-footer-support {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        margin-bottom: 32px;
+        padding: 20px;
+    }
+
+    .lu-footer-support-content {
+        gap: 14px;
+    }
+
+    .lu-footer-support-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+    }
+
+    .lu-footer-support-icon svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .lu-footer-support .lu-btn {
+        width: 100%;
+    }
+
+    .lu-footer-grid {
+        gap: 28px 20px;
+        padding-bottom: 28px;
+    }
+
+    .lu-footer-about {
+        grid-column: 1 / -1;
+    }
+
+    .lu-footer-column:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .lu-footer-column a {
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+    }
+
+    .lu-footer-bottom {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .lu-footer-top {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lu-footer * {
+        transition: none !important;
+        animation: none !important;
+    }
+}

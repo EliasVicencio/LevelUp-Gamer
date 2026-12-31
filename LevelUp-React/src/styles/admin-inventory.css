@@ -1,0 +1,567 @@
+/* LEVELUP GAMER 2.0 - ADMIN INVENTORY */
+
+/* INDICATORS */
+
+.lu-admin-inventory-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.lu-admin-inventory-stat {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-surface);
+}
+
+.lu-admin-inventory-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.lu-admin-inventory-stat-top > span {
+    color: var(--lu-text-secondary);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.lu-admin-inventory-stat-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-admin-inventory-stat > strong {
+    color: var(--lu-text);
+    font-size: clamp(1.3rem, 2.2vw, 2rem);
+    font-weight: 800;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+}
+
+.lu-admin-inventory-stat > small {
+    color: var(--lu-text-muted);
+    font-size: 0.72rem;
+}
+
+/* PANEL HEADINGS */
+
+.lu-admin-inventory-panel-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.lu-admin-inventory-panel-heading
+.lu-admin-section-heading {
+    margin-bottom: 0;
+}
+
+.lu-admin-inventory-panel-heading .lu-btn {
+    min-height: 42px;
+    font-size: 0.8rem;
+}
+
+/* FEEDBACK */
+
+.lu-admin-inventory-feedback {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.lu-admin-inventory-feedback.success {
+    border-color: rgba(0, 255, 136, 0.25);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-admin-inventory-feedback.error {
+    border-color: rgba(255, 107, 107, 0.3);
+    background: rgba(255, 107, 107, 0.08);
+    color: var(--lu-danger);
+}
+
+.lu-admin .lu-admin-inventory-feedback
+button:not(.lu-btn) {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+/* PRODUCT FORM */
+
+.lu-admin-inventory-form-panel {
+    scroll-margin-top: calc(
+        var(--lu-navbar-height) + 24px
+    );
+}
+
+.lu-admin .lu-admin-inventory-form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.lu-admin-inventory-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.lu-admin-inventory-field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 8px;
+}
+
+.lu-admin-inventory-field.full {
+    grid-column: 1 / -1;
+}
+
+.lu-admin-inventory-field label {
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.lu-admin .lu-admin-inventory-field .lu-input,
+.lu-admin .lu-admin-inventory-toolbar .lu-input {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text);
+    font-family: inherit;
+    font-size: 0.85rem;
+    box-shadow: none;
+}
+
+.lu-admin .lu-admin-inventory-field .lu-input:focus,
+.lu-admin .lu-admin-inventory-toolbar .lu-input:focus {
+    border-color: var(--lu-primary);
+    outline: 2px solid var(--lu-primary-soft);
+    outline-offset: 1px;
+}
+
+.lu-admin-inventory-field .lu-input::placeholder,
+.lu-admin-inventory-toolbar .lu-input::placeholder {
+    color: var(--lu-text-muted);
+}
+
+.lu-admin .lu-admin-inventory-field textarea {
+    min-height: 110px;
+    resize: vertical;
+}
+
+.lu-admin-inventory-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--lu-border);
+}
+
+.lu-admin .lu-admin-inventory-close {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text-secondary);
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.lu-admin .lu-admin-inventory-close:hover {
+    color: var(--lu-text);
+    border-color: var(--lu-primary);
+}
+
+/* SEARCH AND FILTERS */
+
+.lu-admin-inventory-toolbar {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.5fr)
+        minmax(0, 1fr)
+        minmax(0, 1fr);
+    gap: 12px;
+}
+
+.lu-admin-inventory-search {
+    position: relative;
+    min-width: 0;
+}
+
+.lu-admin-inventory-search svg {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    z-index: 1;
+    transform: translateY(-50%);
+    color: var(--lu-text-muted);
+    pointer-events: none;
+}
+
+.lu-admin .lu-admin-inventory-search .lu-input {
+    padding-left: 44px;
+}
+
+.lu-admin-inventory-results {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-block: 20px;
+    color: var(--lu-text-muted);
+    font-size: 0.8rem;
+}
+
+.lu-admin .lu-admin-inventory-results button {
+    min-height: 36px;
+    margin: 0;
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+    color: var(--lu-primary);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* INVENTORY TABLE */
+
+.lu-admin-inventory-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-md);
+    scrollbar-width: thin;
+    scrollbar-color: var(--lu-border) transparent;
+}
+
+.lu-admin .lu-admin-inventory-table {
+    width: 100%;
+    min-width: 780px;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+    background: var(--lu-bg-secondary);
+    color: var(--lu-text-secondary);
+    font-size: 0.8rem;
+}
+
+.lu-admin .lu-admin-inventory-table th {
+    padding: 16px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--lu-border);
+    background: var(--lu-bg);
+    color: var(--lu-text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.lu-admin .lu-admin-inventory-table td {
+    padding: 16px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--lu-border);
+    background: transparent;
+    color: var(--lu-text-secondary);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.lu-admin .lu-admin-inventory-table
+tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.lu-admin .lu-admin-inventory-table tbody tr:hover {
+    background: var(--lu-surface-hover);
+}
+
+/* PRODUCT CELL */
+
+.lu-admin-inventory-product {
+    display: flex;
+    align-items: center;
+    min-width: 160px;
+    gap: 12px;
+}
+
+.lu-admin-inventory-product-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-admin-inventory-product > div:last-child {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 4px;
+}
+
+.lu-admin-inventory-product strong {
+    color: var(--lu-text);
+    font-size: 0.85rem;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.lu-admin-inventory-product small {
+    color: var(--lu-text-muted);
+    font-size: 0.7rem;
+    overflow-wrap: anywhere;
+}
+
+.lu-admin-inventory-category {
+    display: inline-flex;
+    padding: 5px 9px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: var(--lu-surface);
+    color: var(--lu-text-secondary);
+    font-size: 0.7rem;
+    overflow-wrap: anywhere;
+}
+
+.lu-admin .lu-admin-inventory-table
+.lu-admin-inventory-price {
+    color: var(--lu-primary);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* ROW ACTIONS */
+
+.lu-admin-inventory-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.lu-admin .lu-admin-inventory-action {
+    min-height: 38px;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-sm);
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background var(--lu-transition);
+}
+
+.lu-admin .lu-admin-inventory-action.edit {
+    border-color: rgba(0, 255, 136, 0.25);
+    color: var(--lu-primary);
+}
+
+.lu-admin .lu-admin-inventory-action.edit:hover {
+    background: var(--lu-primary-soft);
+}
+
+.lu-admin .lu-admin-inventory-action.delete {
+    border-color: rgba(255, 107, 107, 0.25);
+    color: var(--lu-danger);
+}
+
+.lu-admin .lu-admin-inventory-action.delete:hover {
+    background: rgba(255, 107, 107, 0.1);
+}
+
+.lu-admin .lu-admin-inventory-action:disabled,
+.lu-admin .lu-admin-inventory-close:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* EMPTY AND LOADING STATES */
+
+.lu-admin-inventory-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    gap: 16px;
+    padding: 32px 20px;
+    border: 1px dashed var(--lu-border);
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-bg-secondary);
+    text-align: center;
+}
+
+.lu-admin-inventory-empty > svg {
+    color: var(--lu-primary);
+}
+
+.lu-admin-inventory-empty h3 {
+    margin: 0;
+    color: var(--lu-text);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.lu-admin-inventory-empty p {
+    margin: 0;
+    color: var(--lu-text-muted);
+    font-size: 0.85rem;
+}
+
+/* ACCESSIBILITY */
+
+.lu-admin-inventory-table-wrap:focus-visible {
+    outline: 2px solid var(--lu-primary);
+    outline-offset: 3px;
+}
+
+/* SMALL DESKTOP */
+
+@media (max-width: 1200px) {
+    .lu-admin-inventory-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lu-admin-inventory-toolbar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lu-admin-inventory-search {
+        grid-column: 1 / -1;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    .lu-admin-inventory-stats {
+        gap: 12px;
+    }
+
+    .lu-admin-inventory-stat {
+        padding: 14px;
+        gap: 10px;
+    }
+
+    .lu-admin-inventory-stat-top {
+        align-items: flex-start;
+        flex-direction: column-reverse;
+    }
+
+    .lu-admin-inventory-stat > strong {
+        font-size: 1.4rem;
+    }
+
+    .lu-admin-inventory-stat-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .lu-admin-inventory-fields {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .lu-admin-inventory-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .lu-admin-inventory-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .lu-admin-inventory-form-actions .lu-btn {
+        width: 100%;
+    }
+
+    .lu-admin-inventory-list {
+        padding: 16px;
+    }
+
+    .lu-admin-inventory-list
+    .lu-admin-inventory-panel-heading > .lu-btn {
+        width: 100%;
+    }
+
+    .lu-admin-heading-actions > .lu-btn {
+        width: 100%;
+    }
+
+    .lu-admin .lu-admin-inventory-action {
+        min-height: 44px;
+    }
+}
+
+@media (max-width: 359px) {
+    .lu-admin-inventory-stats {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

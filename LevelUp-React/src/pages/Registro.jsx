@@ -1,228 +1,305 @@
-// src/pages/Registro.jsx (actualizado)
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { isAdminRole } from '../utils/roles';
+import AuthLayout from '../components/AuthLayout';
+import PasswordInput from '../components/PasswordInput';
+import eldenring from '../assets/gaming/eldenring.jpg';
 
 export default function Registro() {
-  const [formData, setFormData] = useState({
-    nombre: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    telefono: '',
-    direccion: '',
-    fechaNacimiento: ''
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const navigate = useNavigate();
-  const { register } = useAuth();
+    const [formData, setFormData] = useState({
+        nombre: '',
+        email: '',
+        password: '',
+        confirmPassword: '',
+        telefono: '',
+        direccion: '',
+        fechaNacimiento: ''
+    });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prevState => ({
-      ...prevState,
-      [name]: value
-    }));
-    if (error) setError('');
-  };
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    setError('');
+    const navigate = useNavigate();
+    const { register } = useAuth();
 
-    // Validaciones
-    if (!formData.nombre || !formData.email || !formData.password || !formData.confirmPassword) {
-      setError('Por favor, completa todos los campos obligatorios');
-      setLoading(false);
-      return;
-    }
+    const handleChange = event => {
+        const { name, value } = event.target;
 
-    if (formData.password !== formData.confirmPassword) {
-      setError('Las contraseñas no coinciden');
-      setLoading(false);
-      return;
-    }
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
 
-    if (formData.password.length < 6) {
-      setError('La contraseña debe tener al menos 6 caracteres');
-      setLoading(false);
-      return;
-    }
+        if (error) setError('');
+    };
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      setError('Ingresa un correo electrónico válido');
-      setLoading(false);
-      return;
-    }
+    const handleSubmit = async event => {
+        event.preventDefault();
 
-    try {
-      const result = await register(formData);
-      
-      if (result.success) {
-        // Redirigir según el rol
-        const user = result.data.user;
-        if (isAdminRole(user.rol)) {
-          navigate('/admin/dashboard');
-        } else {
-          navigate('/');
+        if (loading) return;
+
+        setError('');
+
+        const nombre = formData.nombre.trim();
+        const email = formData.email.trim().toLowerCase();
+
+        if (
+            !nombre ||
+            !email ||
+            !formData.password ||
+            !formData.confirmPassword
+        ) {
+            setError(
+                'Por favor, completa todos los campos obligatorios.'
+            );
+            return;
         }
-      } else {
-        setError(result.error);
-      }
-    } catch (err) {
-      setError('Error al registrarse. Intenta nuevamente.');
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  return (
-    <div className="container mt-5">
-      <div className="row justify-content-center">
-        <div className="col-md-8">
-          <div className="card">
-            <div className="card-header bg-success text-white">
-              <h4 className="mb-0">📝 Registro de Usuario</h4>
-            </div>
-            <div className="card-body">
-              <form onSubmit={handleSubmit}>
-                <div className="row">
-                  <div className="col-md-6 mb-3">
-                    <label htmlFor="nombre" className="form-label">Nombre Completo *</label>
-                    <input
-                      type="text"
-                      className="form-control"
-                      id="nombre"
-                      name="nombre"
-                      value={formData.nombre}
-                      onChange={handleChange}
-                      disabled={loading}
-                      required
-                    />
-                  </div>
+        if (
+            formData.password !==
+            formData.confirmPassword
+        ) {
+            setError('Las contraseñas no coinciden.');
+            return;
+        }
 
-                  <div className="col-md-6 mb-3">
-                    <label htmlFor="email" className="form-label">Correo Electrónico *</label>
-                    <input
-                      type="email"
-                      className="form-control"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      disabled={loading}
-                      required
-                    />
-                  </div>
+        if (formData.password.length < 6) {
+            setError(
+                'La contraseña debe tener al menos 6 caracteres.'
+            );
+            return;
+        }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(email)) {
+            setError('Ingresa un correo electrónico válido.');
+            return;
+        }
+
+        setLoading(true);
+
+        try {
+            const result = await register({
+                ...formData,
+                nombre,
+                email,
+                telefono: formData.telefono.trim(),
+                direccion: formData.direccion.trim()
+            });
+
+            if (result.success) {
+                const user = result.data.user;
+
+                navigate(
+                    isAdminRole(user.rol)
+                        ? '/admin/dashboard'
+                        : '/',
+                    { replace: true }
+                );
+            } else {
+                setError(
+                    result.error ||
+                    'No fue posible crear tu cuenta.'
+                );
+            }
+        } catch (err) {
+            setError(
+                'Error al registrarse. Intenta nuevamente.'
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <AuthLayout
+            variant="register"
+            image={eldenring}
+            imageTitle="Toda leyenda tiene un comienzo."
+            imageDescription="Únete a LevelUp Gamer y comienza tu próxima aventura."
+            imageCaption="Elden Ring"
+            title="Crea tu cuenta"
+            subtitle="Forma parte de nuestra comunidad gamer."
+        >
+            <form
+                className="lu-auth-form"
+                onSubmit={handleSubmit}
+                aria-busy={loading}
+            >
+                <div className="lu-auth-section-title">
+                    Datos de tu cuenta
                 </div>
 
-                <div className="row">
-                  <div className="col-md-6 mb-3">
-                    <label htmlFor="password" className="form-label">Contraseña *</label>
-                    <input
-                      type="password"
-                      className="form-control"
-                      id="password"
-                      name="password"
-                      value={formData.password}
-                      onChange={handleChange}
-                      disabled={loading}
-                      required
-                    />
-                    <small className="form-text text-muted">Mínimo 6 caracteres</small>
-                  </div>
+                <div className="lu-auth-fields">
 
-                  <div className="col-md-6 mb-3">
-                    <label htmlFor="confirmPassword" className="form-label">Confirmar Contraseña *</label>
-                    <input
-                      type="password"
-                      className="form-control"
-                      id="confirmPassword"
-                      name="confirmPassword"
-                      value={formData.confirmPassword}
-                      onChange={handleChange}
-                      disabled={loading}
-                      required
+                    <div className="lu-auth-field full">
+                        <label htmlFor="registro-nombre">
+                            Nombre completo *
+                        </label>
+
+                        <input
+                            id="registro-nombre"
+                            name="nombre"
+                            className="lu-input"
+                            value={formData.nombre}
+                            onChange={handleChange}
+                            placeholder="Tu nombre completo"
+                            autoComplete="name"
+                            disabled={loading}
+                            required
+                        />
+                    </div>
+
+                    <div className="lu-auth-field full">
+                        <label htmlFor="registro-email">
+                            Correo electrónico *
+                        </label>
+
+                        <input
+                            id="registro-email"
+                            type="email"
+                            name="email"
+                            className="lu-input"
+                            value={formData.email}
+                            onChange={handleChange}
+                            placeholder="usuario@ejemplo.cl"
+                            autoComplete="email"
+                            disabled={loading}
+                            required
+                        />
+                    </div>
+
+                    <PasswordInput
+                        id="registro-password"
+                        name="password"
+                        label="Contraseña *"
+                        value={formData.password}
+                        onChange={handleChange}
+                        autoComplete="new-password"
+                        disabled={loading}
+                        hint="Mínimo 6 caracteres. Se recomienda una contraseña larga y única."
                     />
-                  </div>
+
+                    <PasswordInput
+                        id="registro-confirm-password"
+                        name="confirmPassword"
+                        label="Confirmar contraseña *"
+                        value={formData.confirmPassword}
+                        onChange={handleChange}
+                        autoComplete="new-password"
+                        placeholder="Repite tu contraseña"
+                        disabled={loading}
+                    />
+
                 </div>
 
-                <div className="row">
-                  <div className="col-md-6 mb-3">
-                    <label htmlFor="telefono" className="form-label">Teléfono</label>
-                    <input
-                      type="tel"
-                      className="form-control"
-                      id="telefono"
-                      name="telefono"
-                      value={formData.telefono}
-                      onChange={handleChange}
-                      disabled={loading}
-                    />
-                  </div>
+                <div className="lu-auth-divider" />
 
-                  <div className="col-md-6 mb-3">
-                    <label htmlFor="fechaNacimiento" className="form-label">Fecha de Nacimiento</label>
-                    <input
-                      type="date"
-                      className="form-control"
-                      id="fechaNacimiento"
-                      name="fechaNacimiento"
-                      value={formData.fechaNacimiento}
-                      onChange={handleChange}
-                      disabled={loading}
-                    />
-                  </div>
+                <div className="lu-auth-section-title">
+                    Información adicional
+
+                    <span>Opcional</span>
                 </div>
 
-                <div className="mb-3">
-                  <label htmlFor="direccion" className="form-label">Dirección</label>
-                  <textarea
-                    className="form-control"
-                    id="direccion"
-                    name="direccion"
-                    value={formData.direccion}
-                    onChange={handleChange}
-                    disabled={loading}
-                    rows="3"
-                  />
+                <div className="lu-auth-fields">
+
+                    <div className="lu-auth-field">
+                        <label htmlFor="registro-telefono">
+                            Teléfono
+                        </label>
+
+                        <input
+                            id="registro-telefono"
+                            type="tel"
+                            name="telefono"
+                            className="lu-input"
+                            value={formData.telefono}
+                            onChange={handleChange}
+                            placeholder="+56 9 1234 5678"
+                            autoComplete="tel"
+                            disabled={loading}
+                        />
+                    </div>
+
+                    <div className="lu-auth-field">
+                        <label htmlFor="registro-nacimiento">
+                            Fecha de nacimiento
+                        </label>
+
+                        <input
+                            id="registro-nacimiento"
+                            type="date"
+                            name="fechaNacimiento"
+                            className="lu-input"
+                            value={formData.fechaNacimiento}
+                            onChange={handleChange}
+                            autoComplete="bday"
+                            disabled={loading}
+                        />
+                    </div>
+
+                    <div className="lu-auth-field full">
+                        <label htmlFor="registro-direccion">
+                            Dirección
+                        </label>
+
+                        <textarea
+                            id="registro-direccion"
+                            name="direccion"
+                            className="lu-input"
+                            value={formData.direccion}
+                            onChange={handleChange}
+                            placeholder="Calle, número y comuna"
+                            autoComplete="street-address"
+                            disabled={loading}
+                            rows="2"
+                        />
+                    </div>
+
                 </div>
 
                 {error && (
-                  <div className="alert alert-danger">
-                    {error}
-                  </div>
+                    <div
+                        className="lu-auth-error"
+                        role="alert"
+                    >
+                        {error}
+                    </div>
                 )}
 
-                <button 
-                  type="submit" 
-                  className="btn btn-success w-100"
-                  disabled={loading}
+                <button
+                    type="submit"
+                    className="lu-btn lu-btn-primary lu-btn-block"
+                    disabled={loading}
                 >
-                  {loading ? (
-                    <>
-                      <span className="spinner-border spinner-border-sm me-2" role="status"></span>
-                      Registrando...
-                    </>
-                  ) : (
-                    'Registrarse'
-                  )}
-                </button>
-              </form>
+                    {loading && (
+                        <span
+                            className="lu-auth-spinner"
+                            aria-hidden="true"
+                        />
+                    )}
 
-              <div className="mt-3 text-center">
-                <p className="mb-0">
-                  ¿Ya tienes cuenta? <Link to="/login">Inicia sesión aquí</Link>
+                    {loading
+                        ? 'Creando tu cuenta...'
+                        : 'Crear mi cuenta'}
+                </button>
+
+                <p className="lu-auth-required">
+                    * Campos obligatorios
                 </p>
-              </div>
+
+            </form>
+
+            <div className="lu-auth-footer">
+                <p>
+                    ¿Ya tienes cuenta?{' '}
+                    <Link to="/login">
+                        Inicia sesión
+                    </Link>
+                </p>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+        </AuthLayout>
+    );
 }

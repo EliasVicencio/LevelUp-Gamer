@@ -1,0 +1,196 @@
+/* LEVELUP GAMER 2.0 - PENDING ADMIN MODULES */
+
+.lu-admin .lu-admin-pending {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 32px;
+    padding: 32px;
+}
+
+/* INTRODUCTION */
+
+.lu-admin-pending-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    padding: 48px 24px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-lg);
+    background: linear-gradient(
+        135deg,
+        rgba(0, 255, 136, 0.07),
+        var(--lu-bg-secondary)
+    );
+    text-align: center;
+}
+
+.lu-admin-pending-icon {
+    display: grid;
+    place-items: center;
+    width: 88px;
+    height: 88px;
+    border: 1px solid rgba(0, 255, 136, 0.25);
+    border-radius: var(--lu-radius-lg);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+    box-shadow: var(--lu-glow);
+}
+
+.lu-admin .lu-admin-pending-intro h2 {
+    margin: 0;
+    color: var(--lu-text);
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.lu-admin-pending-intro p {
+    max-width: 620px;
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.7;
+}
+
+/* UPCOMING FEATURES */
+
+.lu-admin .lu-admin-pending-features h3 {
+    margin: 0 0 20px;
+    color: var(--lu-text);
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.lu-admin-pending-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.lu-admin-pending-feature {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    gap: 14px;
+    padding: 24px;
+    border: 1px solid var(--lu-border);
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-bg-secondary);
+}
+
+.lu-admin-pending-feature-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--lu-radius-md);
+    background: var(--lu-primary-soft);
+    color: var(--lu-primary);
+}
+
+.lu-admin .lu-admin-pending-feature h4 {
+    margin: 0;
+    color: var(--lu-text);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.lu-admin-pending-feature p {
+    flex: 1;
+    margin: 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.lu-admin-pending-label {
+    display: inline-flex;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 167, 38, 0.25);
+    border-radius: var(--lu-radius-full);
+    background: rgba(255, 167, 38, 0.08);
+    color: var(--lu-warning);
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+/* DEVELOPMENT NOTICE */
+
+.lu-admin-pending-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px;
+    border: 1px solid rgba(255, 167, 38, 0.25);
+    border-radius: var(--lu-radius-md);
+    background: rgba(255, 167, 38, 0.06);
+}
+
+.lu-admin-pending-notice > svg {
+    flex-shrink: 0;
+    color: var(--lu-warning);
+}
+
+.lu-admin-pending-notice strong {
+    color: var(--lu-warning);
+    font-size: 0.9rem;
+}
+
+.lu-admin-pending-notice p {
+    margin: 6px 0 0;
+    color: var(--lu-text-secondary);
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+/* ACTIONS */
+
+.lu-admin-pending-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* MOBILE */
+
+@media (max-width: 767px) {
+    .lu-admin .lu-admin-pending {
+        gap: 24px;
+        padding: 16px;
+    }
+
+    .lu-admin-pending-intro {
+        gap: 16px;
+        padding: 32px 16px;
+    }
+
+    .lu-admin-pending-icon {
+        width: 72px;
+        height: 72px;
+    }
+
+    .lu-admin-pending-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .lu-admin-pending-feature {
+        padding: 20px;
+    }
+
+    .lu-admin-pending-notice {
+        padding: 16px;
+    }
+
+    .lu-admin-pending-actions {
+        flex-direction: column;
+    }
+
+    .lu-admin-pending-actions .lu-btn {
+        width: 100%;
+    }
+}

@@ -6,6 +6,7 @@
 //  2. Entrada incorrecta/nula
 //  3. Caso borde o límite
 // =====================================================
+import './Carrito.logic';
 
 describe('🛒 CarritoLogic', function () {
 
@@ -79,7 +80,7 @@ describe('🛒 CarritoLogic', function () {
 
   it('debería devolver [] incluso si se ignora el retorno', function () {
     var result = window.CarritoLogic.vaciarCarrito();
-    expect(Array.isArray(result)).toBeTrue();
+    expect(Array.isArray(result)).toBe(true);
   });
 
   // --- calcularTotal ---

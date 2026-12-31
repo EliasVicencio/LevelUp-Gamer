@@ -1,79 +1,163 @@
-// =====================================================
-// 🧪 Tests Jasmine + Karma para ContactLogic
-// =====================================================
-// Cada función se prueba con tres escenarios:
-//  1. Caso válido
-//  2. Entrada incorrecta/nula
-//  3. Caso borde
-// =====================================================
+import './Contact.logic';
 
-describe('📧 ContactLogic', function () {
+describe('ContactLogic', () => {
 
-  // --- isEmail ---
-  it('debería validar un email correcto', function () {
-    expect(window.ContactLogic.isEmail('test@example.com')).toBeTrue();
-  });
+    describe('isEmail', () => {
 
-  it('debería rechazar un email sin @', function () {
-    expect(window.ContactLogic.isEmail('usuarioexample.com')).toBeFalse();
-  });
+        test('acepta un correo electrónico válido', () => {
+            expect(
+                window.ContactLogic.isEmail('test@example.com')
+            ).toBe(true);
+        });
 
-  it('debería devolver false si no es string', function () {
-    expect(window.ContactLogic.isEmail(null)).toBeFalse();
-  });
+        test('rechaza un correo sin arroba', () => {
+            expect(
+                window.ContactLogic.isEmail('usuarioexample.com')
+            ).toBe(false);
+        });
 
-  // --- isPhone ---
-  it('debería aceptar un teléfono válido con + y dígitos', function () {
-    expect(window.ContactLogic.isPhone('+56912345678')).toBeTrue();
-  });
+        test('rechaza valores que no son strings', () => {
+            expect(window.ContactLogic.isEmail(null)).toBe(false);
+            expect(window.ContactLogic.isEmail(undefined)).toBe(false);
+            expect(window.ContactLogic.isEmail(123)).toBe(false);
+        });
 
-  it('debería aceptar vacío como válido', function () {
-    expect(window.ContactLogic.isPhone('')).toBeTrue();
-  });
+    });
 
-  it('debería rechazar un teléfono con letras', function () {
-    expect(window.ContactLogic.isPhone('+56abc')).toBeFalse();
-  });
+    describe('isPhone', () => {
 
-  // --- validate ---
-  it('debería devolver errores si faltan campos obligatorios', function () {
-    var values = { name: '', email: '', phone: '', message: '' };
-    var result = window.ContactLogic.validate(values);
-    expect(result.name).toBeDefined();
-    expect(result.email).toBeDefined();
-    expect(result.message).toBeDefined();
-  });
+        test('acepta un teléfono válido', () => {
+            expect(
+                window.ContactLogic.isPhone('+56912345678')
+            ).toBe(true);
+        });
 
-  it('debería aceptar datos correctos sin devolver errores', function () {
-    var values = { name: 'Juan', email: 'juan@test.com', phone: '+56911111111', message: 'Hola' };
-    var result = window.ContactLogic.validate(values);
-    expect(Object.keys(result).length).toBe(0);
-  });
+        test('acepta un teléfono vacío porque es opcional', () => {
+            expect(window.ContactLogic.isPhone('')).toBe(true);
+        });
 
-  it('debería marcar error si el email tiene formato incorrecto', function () {
-    var values = { name: 'Ana', email: 'ana@', phone: '', message: 'ok' };
-    var result = window.ContactLogic.validate(values);
-    expect(result.email).toContain('Formato');
-  });
+        test('rechaza teléfonos que contienen letras', () => {
+            expect(
+                window.ContactLogic.isPhone('+56abc')
+            ).toBe(false);
+        });
 
-  // --- onSubmit ---
-  it('debería devolver sent=true si los datos son válidos', function () {
-    var values = { name: 'Pedro', email: 'pedro@test.com', phone: '', message: 'Hola' };
-    var res = window.ContactLogic.onSubmit(values);
-    expect(res.sent).toBeTrue();
-    expect(res.errors).toEqual({});
-  });
+    });
 
-  it('debería devolver errores si hay campos vacíos', function () {
-    var values = { name: '', email: '', phone: '', message: '' };
-    var res = window.ContactLogic.onSubmit(values);
-    expect(Object.keys(res.errors).length).toBeGreaterThan(0);
-    expect(res.sent).toBeFalse();
-  });
+    describe('validate', () => {
 
-  it('debería devolver el mismo objeto si hay errores', function () {
-    var values = { name: '', email: 'mal', phone: 'abc', message: '' };
-    var res = window.ContactLogic.onSubmit(values);
-    expect(res.newValues).toEqual(values);
-  });
+        test('detecta campos obligatorios vacíos', () => {
+            const values = {
+                name: '',
+                email: '',
+                phone: '',
+                message: ''
+            };
+
+            const result = window.ContactLogic.validate(values);
+
+            expect(result.name).toBeDefined();
+            expect(result.email).toBeDefined();
+            expect(result.message).toBeDefined();
+        });
+
+        test('acepta datos correctamente completados', () => {
+            const values = {
+                name: 'Juan',
+                email: 'juan@test.com',
+                phone: '+56911111111',
+                message: 'Consulta sobre un producto gamer.'
+            };
+
+            expect(
+                window.ContactLogic.validate(values)
+            ).toEqual({});
+        });
+
+        test('detecta un correo con formato incorrecto', () => {
+            const values = {
+                name: 'Ana',
+                email: 'ana@',
+                phone: '',
+                message: 'Consulta sobre disponibilidad.'
+            };
+
+            const result = window.ContactLogic.validate(values);
+
+            expect(result.email).toContain('Formato');
+        });
+
+    });
+
+    describe('onSubmit - simulación antigua', () => {
+
+        let consoleSpy;
+
+        beforeEach(() => {
+            consoleSpy = jest
+                .spyOn(console, 'log')
+                .mockImplementation(() => {});
+        });
+
+        afterEach(() => {
+            consoleSpy.mockRestore();
+        });
+
+        test('devuelve éxito simulado con datos válidos', () => {
+            const values = {
+                name: 'Pedro',
+                email: 'pedro@test.com',
+                phone: '',
+                message: 'Necesito información de un producto.'
+            };
+
+            const result = window.ContactLogic.onSubmit(values);
+
+            expect(result.sent).toBe(true);
+            expect(result.errors).toEqual({});
+
+            expect(result.newValues).toEqual({
+                name: '',
+                email: '',
+                phone: '',
+                message: ''
+            });
+        });
+
+        test('rechaza el envío con campos obligatorios vacíos', () => {
+            const values = {
+                name: '',
+                email: '',
+                phone: '',
+                message: ''
+            };
+
+            const result = window.ContactLogic.onSubmit(values);
+
+            expect(Object.keys(result.errors).length)
+                .toBeGreaterThan(0);
+
+            expect(result.sent).toBe(false);
+        });
+
+        test('conserva los valores originales cuando existen errores', () => {
+            const values = {
+                name: '',
+                email: 'mal',
+                phone: 'abc',
+                message: ''
+            };
+
+            const result = window.ContactLogic.onSubmit(values);
+
+            expect(result.newValues).toEqual(values);
+            expect(result.sent).toBe(false);
+            expect(result.errors.name).toBeDefined();
+            expect(result.errors.email).toBeDefined();
+            expect(result.errors.phone).toBeDefined();
+            expect(result.errors.message).toBeDefined();
+        });
+
+    });
+
 });

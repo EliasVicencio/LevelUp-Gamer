@@ -1,7 +1,9 @@
-
 import React, { useState } from 'react';
 import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import AuthLayout from '../../components/AuthLayout';
+import PasswordInput from '../../components/PasswordInput';
+import pcGamer from '../../assets/gaming/pc_gamer.jpg';
 
 export default function AdminLogin() {
     const [formData, setFormData] = useState({
@@ -11,7 +13,6 @@ export default function AdminLogin() {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [showPassword, setShowPassword] = useState(false);
 
     const navigate = useNavigate();
 
@@ -22,21 +23,19 @@ export default function AdminLogin() {
         loading: authLoading
     } = useAuth();
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+    const handleChange = event => {
+        const { name, value } = event.target;
 
         setFormData(previous => ({
             ...previous,
             [name]: value
         }));
 
-        if (error) {
-            setError('');
-        }
+        if (error) setError('');
     };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleSubmit = async event => {
+        event.preventDefault();
 
         if (loading) return;
 
@@ -69,13 +68,11 @@ export default function AdminLogin() {
                     'No fue posible iniciar sesión como administrador.'
                 );
             }
-
         } catch (err) {
             setError(
                 err.message ||
                 'Error al iniciar sesión. Verifica tus credenciales.'
             );
-
         } finally {
             setLoading(false);
         }
@@ -83,25 +80,21 @@ export default function AdminLogin() {
 
     if (authLoading) {
         return (
-            <div className="container mt-5 text-center">
-                <div
-                    className="spinner-border text-primary"
-                    role="status"
-                >
-                    <span className="visually-hidden">
-                        Cargando...
-                    </span>
-                </div>
+            <main className="lu-page">
+                <div className="lu-container py-5 text-center">
+                    <span
+                        className="lu-auth-spinner"
+                        aria-hidden="true"
+                    />
 
-                <p className="mt-3">
-                    Verificando sesión...
-                </p>
-            </div>
+                    <p role="status">
+                        Verificando sesión...
+                    </p>
+                </div>
+            </main>
         );
     }
 
-    // Si ya existe una sesión administrativa,
-    // no volver a mostrar el formulario.
     if (isAuthenticated() && isAdmin()) {
         return (
             <Navigate
@@ -112,165 +105,114 @@ export default function AdminLogin() {
     }
 
     return (
-        <div className="container mt-5 mb-5">
-            <div className="row justify-content-center">
-                <div className="col-lg-5 col-md-6">
+        <AuthLayout
+            variant="admin"
+            image={pcGamer}
+            imageTitle="El control está en tus manos."
+            imageDescription="Administra el catálogo y los usuarios de LevelUp Gamer desde un solo lugar."
+            imageCaption="LEVELUP MANAGEMENT"
+            title="Acceso administrativo"
+            subtitle="Ingresa tus credenciales para acceder al panel."
+        >
+            <div className="lu-admin-login-notice">
 
-                    <div className="card shadow-sm">
+                <svg
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    aria-hidden="true"
+                >
+                    <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" />
+                    <path d="m9 12 2 2 4-4" />
+                </svg>
 
-                        <div className="card-header bg-primary text-white">
-                            <h4 className="mb-0">
-                                🔐 Acceso Administrativo
-                            </h4>
-                        </div>
+                <div>
+                    <strong>Acceso restringido</strong>
 
-                        <div className="card-body p-4">
+                    <p>
+                        Exclusivo para usuarios con permisos
+                        de administrador.
+                    </p>
+                </div>
 
-                            <div className="alert alert-warning">
-                                <strong>Acceso restringido.</strong>
+            </div>
 
-                                <div className="mt-1">
-                                    Solo personal autorizado con permisos
-                                    de administrador.
-                                </div>
-                            </div>
+            <form
+                className="lu-auth-form"
+                onSubmit={handleSubmit}
+                aria-busy={loading}
+            >
+                <div className="lu-auth-field">
 
-                            <form onSubmit={handleSubmit}>
+                    <label htmlFor="admin-login-email">
+                        Correo electrónico
+                    </label>
 
-                                {/* Correo */}
-                                <div className="mb-3">
-                                    <label
-                                        htmlFor="email"
-                                        className="form-label"
-                                    >
-                                        Correo Electrónico
-                                    </label>
-
-                                    <input
-                                        type="email"
-                                        className="form-control"
-                                        id="email"
-                                        name="email"
-                                        value={formData.email}
-                                        onChange={handleChange}
-                                        placeholder="Ingresa tu correo"
-                                        autoComplete="username"
-                                        disabled={loading}
-                                        required
-                                    />
-                                </div>
-
-                                {/* Contraseña */}
-                                <div className="mb-3">
-                                    <label
-                                        htmlFor="password"
-                                        className="form-label"
-                                    >
-                                        Contraseña
-                                    </label>
-
-                                    <div className="input-group">
-
-                                        <input
-                                            type={
-                                                showPassword
-                                                    ? 'text'
-                                                    : 'password'
-                                            }
-                                            className="form-control"
-                                            id="password"
-                                            name="password"
-                                            value={formData.password}
-                                            onChange={handleChange}
-                                            placeholder="Ingresa tu contraseña"
-                                            autoComplete="current-password"
-                                            disabled={loading}
-                                            required
-                                        />
-
-                                        <button
-                                            type="button"
-                                            className="btn btn-outline-secondary"
-                                            onClick={() => {
-                                                setShowPassword(
-                                                    previous => !previous
-                                                );
-                                            }}
-                                            aria-label={
-                                                showPassword
-                                                    ? 'Ocultar contraseña'
-                                                    : 'Mostrar contraseña'
-                                            }
-                                            disabled={loading}
-                                        >
-                                            {showPassword
-                                                ? 'Ocultar'
-                                                : 'Mostrar'}
-                                        </button>
-
-                                    </div>
-                                </div>
-
-                                {/* Errores */}
-                                {error && (
-                                    <div
-                                        className="alert alert-danger"
-                                        role="alert"
-                                    >
-                                        {error}
-                                    </div>
-                                )}
-
-                                {/* Acceso */}
-                                <button
-                                    type="submit"
-                                    className="btn btn-primary w-100"
-                                    disabled={loading}
-                                >
-                                    {loading ? (
-                                        <>
-                                            <span
-                                                className="spinner-border spinner-border-sm me-2"
-                                                role="status"
-                                                aria-hidden="true"
-                                            />
-
-                                            Verificando...
-                                        </>
-                                    ) : (
-                                        '🔐 Acceder al Panel de Administración'
-                                    )}
-                                </button>
-
-                            </form>
-
-                            <hr className="my-4" />
-
-                            <div className="text-center">
-
-                                <Link
-                                    to="/login"
-                                    className="btn btn-link"
-                                >
-                                    ← Volver al acceso de clientes
-                                </Link>
-
-                                <div>
-                                    <Link
-                                        to="/"
-                                        className="btn btn-link text-muted"
-                                    >
-                                        Volver al inicio
-                                    </Link>
-                                </div>
-
-                            </div>
-
-                        </div>
-                    </div>
+                    <input
+                        id="admin-login-email"
+                        type="email"
+                        name="email"
+                        className="lu-input"
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="administrador@ejemplo.cl"
+                        autoComplete="username"
+                        disabled={loading}
+                        required
+                    />
 
                 </div>
+
+                <PasswordInput
+                    id="admin-login-password"
+                    name="password"
+                    label="Contraseña"
+                    value={formData.password}
+                    onChange={handleChange}
+                    disabled={loading}
+                />
+
+                {error && (
+                    <div
+                        className="lu-auth-error"
+                        role="alert"
+                    >
+                        {error}
+                    </div>
+                )}
+
+                <button
+                    type="submit"
+                    className="lu-btn lu-btn-primary lu-btn-block"
+                    disabled={loading}
+                >
+                    {loading && (
+                        <span
+                            className="lu-auth-spinner"
+                            aria-hidden="true"
+                        />
+                    )}
+
+                    {loading
+                        ? 'Verificando credenciales...'
+                        : 'Acceder al panel'}
+                </button>
+
+            </form>
+
+            <div className="lu-auth-footer">
+
+                <div className="lu-auth-divider" />
+
+                <Link to="/login">
+                    ← Volver al acceso de clientes
+                </Link>
+
             </div>
-        </div>
+
+        </AuthLayout>
     );
 }
