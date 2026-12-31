@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { API_BASE } from '../config/api';
 
 export default function TokenVerifier({ children }) {
   const { user, isAuthenticated, logout } = useAuth();
@@ -20,7 +21,7 @@ export default function TokenVerifier({ children }) {
           }
 
           // Verificar token con el backend
-          const response = await fetch('http://localhost:8080/api/auth/verify', {
+          const response = await fetch(`${API_BASE}/auth/verify`, {
             method: 'GET',
             headers: {
               'Authorization': `Bearer ${token}`

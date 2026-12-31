@@ -1,7 +1,5 @@
 import axios from 'axios';
-
-// Configuración base
-const API_BASE_URL = 'http://localhost:8080';
+import { API_BASE_URL } from '../config/api';
 
 // Crear instancia de axios con configuración
 const api = axios.create({
@@ -60,7 +58,7 @@ class AuthService {
             if (error.code === 'ECONNABORTED') {
                 errorMessage = 'La solicitud tardó demasiado. Intenta nuevamente.';
             } else if (error.code === 'ECONNREFUSED' || error.code === 'ERR_NETWORK') {
-                errorMessage = 'No se puede conectar al servidor. Verifica que el backend esté corriendo en http://localhost:8080';
+                errorMessage = 'No se puede conectar al servidor. Inténtalo nuevamente en unos momentos.';
             } else if (error.response) {
                 if (error.response.status === 401) {
                     errorMessage = 'Credenciales incorrectas';

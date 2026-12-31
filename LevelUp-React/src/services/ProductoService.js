@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { API_BASE } from '../config/api';
 
-const API_URL = 'http://localhost:8080/api/productos';
+const API_URL = `${API_BASE}/productos`;
 
 class ProductoService {
   async obtenerProductos() {
