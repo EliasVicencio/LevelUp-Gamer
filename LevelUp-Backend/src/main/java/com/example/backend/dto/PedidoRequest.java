@@ -162,42 +162,6 @@ public class PedidoRequest implements Serializable {
     }
 }
 
-// Clase auxiliar ItemPedidoRequest
-class ItemPedidoRequest implements Serializable {
-    private static final long serialVersionUID = 1L;
-
-    @NotNull(message = "El ID del producto es obligatorio")
-    private Long productoId;
-
-    @NotNull(message = "La cantidad es obligatoria")
-    @Min(value = 1, message = "La cantidad debe ser al menos 1")
-    private Integer cantidad;
-
-    // Constructor vacío
-    public ItemPedidoRequest() {}
-
-    // Constructor completo
-    public ItemPedidoRequest(Long productoId, Integer cantidad) {
-        this.productoId = productoId;
-        this.cantidad = cantidad;
-    }
-
-    // Getters y Setters
-    public Long getProductoId() { return productoId; }
-    public void setProductoId(Long productoId) { this.productoId = productoId; }
-
-    public Integer getCantidad() { return cantidad; }
-    public void setCantidad(Integer cantidad) { this.cantidad = cantidad; }
-
-    @Override
-    public String toString() {
-        return "ItemPedidoRequest{" +
-                "productoId=" + productoId +
-                ", cantidad=" + cantidad +
-                '}';
-    }
-}
-
 // Clase Producto auxiliar para el cálculo
 class Producto implements Serializable {
     private static final long serialVersionUID = 1L;

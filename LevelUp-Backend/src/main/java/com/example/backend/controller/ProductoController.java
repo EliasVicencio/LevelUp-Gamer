@@ -27,7 +27,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 
 @RestController
 @RequestMapping("/api/productos")
-@CrossOrigin(origins = "http://localhost:3000")
 @Tag(name = "Productos", description = "Endpoints para gestión de productos")
 public class ProductoController {
 

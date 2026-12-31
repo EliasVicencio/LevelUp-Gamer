@@ -17,6 +17,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.security.authentication.BadCredentialsException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -35,45 +36,67 @@ public class AuthService {
     private final CustomUserDetailsService customUserDetailsService;
     
     public AuthResponse login(LoginRequest request) {
-        logger.info("Intento de login para: {}", request.getEmail());
-        
-        try {
-            // 1. Autenticar usando AuthenticationManager
-            Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                    request.getEmail(),
-                    request.getPassword()
-                )
-            );
-            
-            // 2. Establecer autenticación en el contexto
-            SecurityContextHolder.getContext().setAuthentication(authentication);
-            
-            // 3. Obtener usuario desde la base de datos
-            Usuario usuario = usuarioRepository.findByEmail(request.getEmail())
-                    .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
-            
-            // 4. Actualizar último acceso
-            usuario.setUltimoAcceso(LocalDateTime.now());
-            usuarioRepository.save(usuario);
-            
-            // 5. Obtener UserDetails para generar token
-            UserDetails userDetails = customUserDetailsService.loadUserByUsername(request.getEmail());
-            
-            // 6. Generar token JWT
-            String jwtToken = jwtService.generateToken(userDetails);
-            
-            // 7. Convertir a respuesta
-            UsuarioResponse userResponse = convertToResponse(usuario);
-            
-            logger.info("Login exitoso para: {}", request.getEmail());
-            
-            return new AuthResponse(jwtToken, userResponse);
-            
-        } catch (Exception e) {
-            logger.error("Error en login para {}: {}", request.getEmail(), e.getMessage());
-            throw new RuntimeException("Credenciales inválidas: " + e.getMessage());
+    return authenticateUser(request, false);
+}
+
+    public AuthResponse adminLogin(LoginRequest request) {
+        return authenticateUser(request, true);
+    }
+
+    private AuthResponse authenticateUser(
+            LoginRequest request,
+            boolean requireAdmin
+    ) {
+
+        Authentication authentication =
+                authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                        request.getEmail(),
+                        request.getPassword()
+                    )
+                );
+
+        UserDetails userDetails =
+                (UserDetails) authentication.getPrincipal();
+
+        // Validar permisos antes de generar el token
+        if (requireAdmin) {
+            boolean isAdmin = authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                        "ROLE_ADMIN".equals(authority.getAuthority())
+                    );
+
+            if (!isAdmin) {
+                throw new BadCredentialsException(
+                        "Credenciales de administrador invalidas"
+                );
+            }
         }
+
+        Usuario usuario = usuarioRepository
+                .findByEmail(userDetails.getUsername())
+                .orElseThrow(() ->
+                    new BadCredentialsException(
+                        "Credenciales invalidas"
+                    )
+                );
+
+        // Actualizar ultimo acceso
+        usuario.setUltimoAcceso(LocalDateTime.now());
+        usuarioRepository.save(usuario);
+
+        // Generar token JWT
+        String jwtToken = jwtService.generateToken(userDetails);
+
+        UsuarioResponse userResponse = convertToResponse(usuario);
+
+        SecurityContextHolder.getContext()
+                .setAuthentication(authentication);
+
+        logger.info("Login exitoso para: {}", usuario.getEmail());
+
+        return new AuthResponse(jwtToken, userResponse);
     }
     
     public Map<String, Object> verifyToken(String token) {

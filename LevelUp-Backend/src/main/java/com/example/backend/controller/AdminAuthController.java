@@ -11,69 +11,87 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/admin/auth")
-@CrossOrigin(origins = "http://localhost:3000")
 @RequiredArgsConstructor
-@Tag(name = "Admin Authentication", description = "Endpoints para autenticación de administradores")
-@PreAuthorize("hasRole('ADMIN')")
+@Tag(
+    name = "Admin Authentication",
+    description = "Endpoints para autenticacion de administradores"
+)
 public class AdminAuthController {
-    
+
     private final AuthService authService;
-    
+
     @PostMapping("/login")
-    @Operation(summary = "Login de administrador", description = "Autentica un administrador con email y contraseña")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Login exitoso"),
-        @ApiResponse(responseCode = "401", description = "Credenciales inválidas")
+    @Operation(summary = "Login de administrador")
+    @ApiResponses({
+        @ApiResponse(
+            responseCode = "200",
+            description = "Login exitoso"
+        ),
+        @ApiResponse(
+            responseCode = "401",
+            description = "Credenciales invalidas"
+        )
     })
-    public ResponseEntity<?> adminLogin(@RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<?> adminLogin(
+            @RequestBody LoginRequest loginRequest) {
+
         try {
-            // Reutilizamos el mismo login, pero solo funcionará si el usuario tiene rol ADMIN
-            return ResponseEntity.ok(authService.login(loginRequest));
+            return ResponseEntity.ok(
+                    authService.adminLogin(loginRequest)
+            );
+
         } catch (Exception e) {
-            Map<String, String> errorResponse = new HashMap<>();
-            errorResponse.put("error", "CREDENTIALS_INVALID");
-            errorResponse.put("message", "Credenciales de administrador inválidas");
-            return ResponseEntity.status(401).body(errorResponse);
+            return ResponseEntity.status(401).body(
+                    Map.of(
+                        "error", "CREDENTIALS_INVALID",
+                        "message",
+                        "Credenciales de administrador invalidas"
+                    )
+            );
         }
     }
-    
+
     @PostMapping("/logout")
-    @Operation(summary = "Logout de administrador", description = "Cierra la sesión del administrador")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Logout exitoso")
-    })
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Logout de administrador")
     public ResponseEntity<?> adminLogout() {
+
         authService.logout();
+
         return ResponseEntity.ok("Logout exitoso");
     }
-    
+
     @GetMapping("/verify")
-    @Operation(summary = "Verificar token de administrador", description = "Verifica si el token de administrador es válido")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Token válido"),
-        @ApiResponse(responseCode = "401", description = "Token inválido")
-    })
-    public ResponseEntity<?> verifyAdmin(@RequestHeader("Authorization") String token) {
+    @PreAuthorize("hasRole('ADMIN')")
+    @Operation(summary = "Verificar token de administrador")
+    public ResponseEntity<?> verifyAdmin(
+            @RequestHeader("Authorization") String token) {
+
         try {
-            Map<String, Object> verification = authService.verifyToken(token);
-            
-            if (Boolean.TRUE.equals(verification.get("valid"))) {
-                String role = (String) verification.get("role");
-                if ("ADMIN".equals(role)) {
-                    return ResponseEntity.ok(verification);
-                } else {
-                    return ResponseEntity.status(403).body("Acceso denegado: se requiere rol ADMIN");
-                }
-            } else {
-                return ResponseEntity.status(401).body(verification);
+            Map<String, Object> verification =
+                    authService.verifyToken(token);
+
+            if (!Boolean.TRUE.equals(verification.get("valid"))) {
+                return ResponseEntity.status(401)
+                        .body(verification);
             }
+
+            if (!"ADMIN".equalsIgnoreCase(
+                String.valueOf(verification.get("role")))) {
+                return ResponseEntity.status(403).body(
+                        "Acceso denegado: se requiere rol ADMIN"
+                );
+            }
+
+            return ResponseEntity.ok(verification);
+
         } catch (Exception e) {
-            return ResponseEntity.status(401).body("Token inválido");
+            return ResponseEntity.status(401)
+                    .body("Token invalido");
         }
     }
 }

@@ -27,7 +27,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:3000")
 @RequiredArgsConstructor
 @Tag(name = "Authentication", description = "Endpoints para autenticación de usuarios")
 public class AuthController {
@@ -134,6 +133,8 @@ public class AuthController {
 
             // Crear usuario
             Usuario nuevoUsuario = new Usuario();
+            nuevoUsuario.setRol("cliente");
+            nuevoUsuario.setEstado("activo");
             nuevoUsuario.setNombre(registerRequest.getNombre().trim());
             nuevoUsuario.setEmail(registerRequest.getEmail().toLowerCase().trim());
             nuevoUsuario.setPassword(registerRequest.getPassword()); // Se encriptará en el servicio
@@ -146,7 +147,10 @@ public class AuthController {
             UsuarioResponse userResponse = usuarioService.register(nuevoUsuario);
 
             // Generar token manualmente SIN hacer login
-            UserDetails userDetails = customUserDetailsService.loadUserByUsername(registerRequest.getEmail());
+            UserDetails userDetails =
+                customUserDetailsService.loadUserByUsername(
+                        nuevoUsuario.getEmail()
+                );
             String jwtToken = jwtService.generateToken(userDetails);
 
             // Respuesta exitosa
@@ -162,7 +166,8 @@ public class AuthController {
         } catch (RuntimeException e) {
             logger.error("Error en el servicio de registro: {}", e.getMessage());
 
-            String errorMessage = e.getMessage();
+            String errorMessage =
+                e.getMessage() != null ? e.getMessage() : "";
             response.put("success", false);
 
             if (errorMessage.contains("email") || errorMessage.contains("ya está")) {
@@ -171,7 +176,7 @@ public class AuthController {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
             } else {
                 response.put("error", "REGISTRATION_ERROR");
-                response.put("message", errorMessage);
+                response.put("message", "No fue posible completar el registro");
                 return ResponseEntity.badRequest().body(response);
             }
 

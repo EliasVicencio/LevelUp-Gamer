@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import java.util.Locale;
 
 @Service
 @Transactional
@@ -29,7 +30,7 @@ public class UsuarioService {
 
     public Optional<UsuarioResponse> authenticate(String email, String password) {
         logger.debug("Autenticando usuario: {}", email);
-        
+
         return usuarioRepository.findByEmail(email)
                 .filter(usuario -> {
                     boolean passwordMatches = passwordEncoder.matches(password, usuario.getPassword());
@@ -47,35 +48,35 @@ public class UsuarioService {
 
     public UsuarioResponse register(Usuario usuario) {
         logger.info("Registrando nuevo usuario: {}", usuario.getEmail());
-        
+
         if (usuarioRepository.existsByEmail(usuario.getEmail())) {
             logger.error("Email ya registrado: {}", usuario.getEmail());
             throw new RuntimeException("El email '" + usuario.getEmail() + "' ya está registrado");
         }
-        
+
         // Encriptar contraseña
         usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));
-        
+
         if (usuario.getFechaRegistro() == null) {
             usuario.setFechaRegistro(LocalDateTime.now());
         }
-        
+
         if (usuario.getUltimoAcceso() == null) {
             usuario.setUltimoAcceso(LocalDateTime.now());
         }
-        
-        if (usuario.getEstado() == null || usuario.getEstado().isEmpty()) {
-            usuario.setEstado("ACTIVO");
+
+        if (usuario.getEstado() == null || usuario.getEstado().isBlank()) {
+            usuario.setEstado("activo");
         }
-        
-        if (usuario.getRol() == null || usuario.getRol().isEmpty()) {
-            usuario.setRol("USER");
+
+        if (usuario.getRol() == null || usuario.getRol().isBlank()) {
+            usuario.setRol("cliente");
         }
-        
+
         logger.debug("Guardando usuario en la base de datos...");
         Usuario savedUser = usuarioRepository.save(usuario);
         logger.info("Usuario registrado exitosamente. ID: {}, Email: {}", savedUser.getId(), savedUser.getEmail());
-        
+
         return convertToResponse(savedUser);
     }
 
@@ -86,7 +87,7 @@ public class UsuarioService {
 
     public void changePassword(Long userId, String currentPassword, String newPassword) {
         logger.info("Cambiando contraseña para usuario ID: {}", userId);
-        
+
         Usuario usuario = usuarioRepository.findById(userId)
                 .orElseThrow(() -> {
                     logger.error("Usuario no encontrado para cambiar contraseña: {}", userId);
@@ -121,7 +122,7 @@ public class UsuarioService {
 
     public UsuarioResponse updateProfile(Long userId, Usuario usuarioDetails) {
         logger.info("Actualizando perfil del usuario ID: {}", userId);
-        
+
         Usuario usuario = usuarioRepository.findById(userId)
                 .orElseThrow(() -> {
                     logger.error("Usuario no encontrado: {}", userId);
@@ -140,13 +141,13 @@ public class UsuarioService {
 
         Usuario updatedUser = usuarioRepository.save(usuario);
         logger.info("Perfil actualizado exitosamente para usuario ID: {}", userId);
-        
+
         return convertToResponse(updatedUser);
     }
 
     public UsuarioResponse updateUser(Long id, Usuario usuarioDetails) {
         logger.info("Actualizando usuario (admin) ID: {}", id);
-        
+
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> {
                     logger.error("Usuario no encontrado: {}", id);
@@ -165,7 +166,7 @@ public class UsuarioService {
         if (usuarioDetails.getDireccion() != null) {
             usuario.setDireccion(usuarioDetails.getDireccion());
         }
-        
+
         if (usuarioDetails.getRol() != null) {
             usuario.setRol(usuarioDetails.getRol());
         }
@@ -175,31 +176,31 @@ public class UsuarioService {
 
         Usuario updatedUser = usuarioRepository.save(usuario);
         logger.info("Usuario actualizado exitosamente. ID: {}", id);
-        
+
         return convertToResponse(updatedUser);
     }
 
     public void deleteUser(Long id) {
         logger.info("Eliminando usuario ID: {}", id);
-        
+
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> {
                     logger.error("Usuario no encontrado para eliminar: {}", id);
                     return new RuntimeException("Usuario no encontrado");
                 });
-        
-        if ("ADMIN".equals(usuario.getRol())) {
+
+        if ("ADMIN".equalsIgnoreCase(usuario.getRol())) {
             logger.error("No se puede eliminar usuario administrador. ID: {}", id);
             throw new RuntimeException("No se puede eliminar un usuario administrador");
         }
-        
+
         usuarioRepository.delete(usuario);
         logger.info("Usuario eliminado exitosamente. ID: {}", id);
     }
 
     public UsuarioResponse changeStatus(Long id, String nuevoEstado) {
         logger.info("Cambiando estado del usuario ID: {} a {}", id, nuevoEstado);
-        
+
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> {
                     logger.error("Usuario no encontrado para cambiar estado: {}", id);
@@ -214,48 +215,63 @@ public class UsuarioService {
         usuario.setEstado(nuevoEstado);
         Usuario updatedUser = usuarioRepository.save(usuario);
         logger.info("Estado cambiado exitosamente para usuario ID: {}", id);
-        
+
         return convertToResponse(updatedUser);
     }
 
     public UsuarioResponse changeRole(Long id, String nuevoRol) {
-        logger.info("Cambiando rol del usuario ID: {} a {}", id, nuevoRol);
-        
-        Usuario usuario = usuarioRepository.findById(id)
-                .orElseThrow(() -> {
-                    logger.error("Usuario no encontrado para cambiar rol: {}", id);
-                    return new RuntimeException("Usuario no encontrado");
-                });
 
-        if (!List.of("USER", "ADMIN").contains(nuevoRol.toUpperCase())) {
-            logger.error("Rol no válido: {}", nuevoRol);
-            throw new RuntimeException("Rol no válido. Debe ser: USER o ADMIN");
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
+
+        String rol = nuevoRol == null
+                ? ""
+                : nuevoRol.trim().toLowerCase(Locale.ROOT);
+
+        // Compatibilidad con el frontend existente
+        if ("user".equals(rol)) {
+            rol = "cliente";
         }
 
-        usuario.setRol(nuevoRol.toUpperCase());
+        if (!List.of("cliente", "admin", "moderador").contains(rol)) {
+            throw new RuntimeException(
+                    "Rol no valido. Debe ser cliente, admin o moderador");
+        }
+
+        usuario.setRol(rol);
+
         Usuario updatedUser = usuarioRepository.save(usuario);
-        logger.info("Rol cambiado exitosamente para usuario ID: {}", id);
-        
+
         return convertToResponse(updatedUser);
     }
 
     public Map<String, Object> getUserStatistics() {
         logger.debug("Calculando estadísticas de usuarios");
-        
+
         List<Usuario> allUsers = usuarioRepository.findAll();
-        
+
         long totalUsuarios = allUsers.size();
-        long usuariosActivos = allUsers.stream().filter(u -> "ACTIVO".equals(u.getEstado())).count();
-        long administradores = allUsers.stream().filter(u -> "ADMIN".equalsIgnoreCase(u.getRol())).count();
-        long usuariosNormales = allUsers.stream().filter(u -> "USER".equalsIgnoreCase(u.getRol())).count();
-        
+
+        long usuariosActivos = allUsers.stream()
+                .filter(u -> "ACTIVO".equalsIgnoreCase(u.getEstado()))
+                .count();
+
+        long administradores = allUsers.stream()
+                .filter(u -> "ADMIN".equalsIgnoreCase(u.getRol()))
+                .count();
+
+        long usuariosNormales = allUsers.stream()
+                .filter(u -> "CLIENTE".equalsIgnoreCase(u.getRol())
+                        || "USER".equalsIgnoreCase(u.getRol()))
+                .count();
+
         Map<String, Object> stats = new HashMap<>();
         stats.put("totalUsuarios", totalUsuarios);
         stats.put("usuariosActivos", usuariosActivos);
         stats.put("administradores", administradores);
         stats.put("usuariosNormales", usuariosNormales);
         stats.put("usuariosInactivos", totalUsuarios - usuariosActivos);
-        
+
         logger.info("Estadísticas calculadas: {} usuarios totales", totalUsuarios);
         return stats;
     }

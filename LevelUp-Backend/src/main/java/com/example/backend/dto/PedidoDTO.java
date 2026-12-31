@@ -18,7 +18,7 @@ public class PedidoDTO {
     private Long usuarioId;
     private String usuarioNombre;
     private String usuarioEmail;
-    private List<PedidoDTO> items;
+    private List<PedidoItemDTO> items;
     private Double total;
     private String estado;
     private String direccionEnvio;
