@@ -199,7 +199,8 @@ export const CartProvider = ({ children }) => {
     cartStats,
     saveCartToLocalStorage,
     loadCartFromLocalStorage
-  }), [
+    }), [
+    cartItems,
     cart,
     addToCart,
     removeFromCart,
