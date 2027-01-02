@@ -1,8 +1,10 @@
+// LU_PRODUCT_IMAGES_V1
 import React, { useMemo, useState, useRef } from 'react';
 import { useProductos } from '../../context/ProductosContext';
 import AdminLayout, {
     AdminIcon
 } from '../../components/AdminLayout';
+import ProductImage, { getProductImageUrl, MAX_PRODUCT_IMAGE_URL } from '../../components/ProductImage';
 import '../../styles/admin-inventory.css';
 
 const emptyProduct = {
@@ -11,7 +13,8 @@ const emptyProduct = {
     categoria: '',
     precio: '',
     descripcion: '',
-    stock: ''
+    stock: '',
+    imagenUrl: ''
 };
 
 const formatPrice = value =>
@@ -189,7 +192,8 @@ export default function ProductosAdmin() {
             categoria: producto.categoria ?? '',
             precio: producto.precio ?? '',
             descripcion: producto.descripcion ?? '',
-            stock: producto.stock ?? ''
+            stock: producto.stock ?? '',
+            imagenUrl: producto.imagenUrl ?? ''
         });
 
         setFeedback(null);
@@ -230,7 +234,8 @@ export default function ProductosAdmin() {
             descripcion: String(
                 nuevoProducto.descripcion
             ).trim(),
-            stock: Number(nuevoProducto.stock)
+            stock: Number(nuevoProducto.stock),
+            imagenUrl: getProductImageUrl(nuevoProducto.imagenUrl) || null
         };
 
         if (
@@ -269,6 +274,14 @@ export default function ProductosAdmin() {
                 message: 'El stock debe ser un número entero no negativo.'
             });
 
+            return;
+        }
+
+        if (String(nuevoProducto.imagenUrl ?? '').trim() && !payload.imagenUrl) {
+            setFeedback({
+                type: 'error',
+                message: 'Ingresa una URL HTTPS válida de hasta 255 caracteres.'
+            });
             return;
         }
 
@@ -618,6 +631,42 @@ export default function ProductosAdmin() {
                             </div>
 
                             <div className="lu-admin-inventory-field full">
+                                <label htmlFor="inventory-image-url">
+                                    URL de la imagen (opcional)
+                                </label>
+
+                                <input
+                                    id="inventory-image-url"
+                                    type="url"
+                                    name="imagenUrl"
+                                    className="lu-input"
+                                    maxLength={MAX_PRODUCT_IMAGE_URL}
+                                    value={nuevoProducto.imagenUrl}
+                                    onChange={handleInputChange}
+                                    placeholder="https://cdn.ejemplo.com/producto.webp"
+                                    aria-describedby="inventory-image-hint"
+                                    disabled={busy}
+                                />
+
+                                <small
+                                    id="inventory-image-hint"
+                                    className="lu-inventory-image-hint"
+                                >
+                                    Pega el enlace HTTPS directo a una imagen pública.
+                                    Deja el campo vacío para usar el icono predeterminado.
+                                </small>
+
+                                <div className="lu-inventory-image-preview">
+                                    <ProductImage
+                                        src={nuevoProducto.imagenUrl}
+                                        alt="Vista previa del producto"
+                                    >
+                                        <AdminIcon name="package" size={36} />
+                                    </ProductImage>
+                                </div>
+                            </div>
+
+                            <div className="lu-admin-inventory-field full">
                                 <label htmlFor="inventory-description">
                                     Descripción
                                 </label>
@@ -858,10 +907,9 @@ export default function ProductosAdmin() {
                                                 <div className="lu-admin-inventory-product">
 
                                                     <div className="lu-admin-inventory-product-icon">
-                                                        <AdminIcon
-                                                            name="package"
-                                                            size={22}
-                                                        />
+                                                        <ProductImage src={producto.imagenUrl} alt={producto.nombre}>
+                                                            <AdminIcon name="package" size={22} />
+                                                        </ProductImage>
                                                     </div>
 
                                                     <div>

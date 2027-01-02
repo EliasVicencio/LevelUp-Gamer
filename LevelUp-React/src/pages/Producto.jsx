@@ -1,9 +1,11 @@
+// LU_PRODUCT_IMAGES_V1
 
 import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useProductos } from '../context/ProductosContext';
 import { useCart } from '../context/CartContext';
 
+import ProductImage from '../components/ProductImage';
 import '../styles/catalogo.css';
 
 const formatPrice = price =>
@@ -325,26 +327,28 @@ export default function Producto() {
                                     className="lu-card lu-card-interactive lu-catalog-product"
                                 >
                                     <div className="lu-catalog-visual">
-                                        <svg
-                                            width="64"
-                                            height="64"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="1.2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <rect
-                                                x="2"
-                                                y="6"
-                                                width="20"
-                                                height="12"
-                                                rx="5"
-                                            />
-                                            <path d="M7 10v4M5 12h4M15 12h.01M19 10h.01" />
-                                        </svg>
+                                        <ProductImage src={product.imagenUrl} alt={product.nombre}>
+                                            <svg
+                                                width="64"
+                                                height="64"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                aria-hidden="true"
+                                            >
+                                                <rect
+                                                    x="2"
+                                                    y="6"
+                                                    width="20"
+                                                    height="12"
+                                                    rx="5"
+                                                />
+                                                <path d="M7 10v4M5 12h4M15 12h.01M19 10h.01" />
+                                            </svg>
+                                        </ProductImage>
 
                                         <span className={
                                             `lu-badge ${
