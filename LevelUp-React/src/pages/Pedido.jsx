@@ -1,3 +1,4 @@
+// LU_PRODUCT_IMAGES_V1
 import React, { useState } from 'react';
 import {
     Link,
@@ -6,6 +7,7 @@ import {
 } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import ProductImage from '../components/ProductImage';
 import '../styles/checkout.css';
 
 const formatPrice = value =>
@@ -310,25 +312,27 @@ export default function Pedido() {
                                         key={item.id}
                                     >
                                         <div className="lu-checkout-product-icon">
-                                            <svg
-                                                width="28"
-                                                height="28"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.5"
-                                                strokeLinecap="round"
-                                                aria-hidden="true"
-                                            >
-                                                <rect
-                                                    x="2"
-                                                    y="6"
-                                                    width="20"
-                                                    height="12"
-                                                    rx="5"
-                                                />
-                                                <path d="M7 10v4M5 12h4M15 12h.01M19 10h.01" />
-                                            </svg>
+                                            <ProductImage src={item.imagenUrl} alt={item.nombre}>
+                                                <svg
+                                                    width="28"
+                                                    height="28"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.5"
+                                                    strokeLinecap="round"
+                                                    aria-hidden="true"
+                                                >
+                                                    <rect
+                                                        x="2"
+                                                        y="6"
+                                                        width="20"
+                                                        height="12"
+                                                        rx="5"
+                                                    />
+                                                    <path d="M7 10v4M5 12h4M15 12h.01M19 10h.01" />
+                                                </svg>
+                                            </ProductImage>
                                         </div>
 
                                         <div className="lu-checkout-item-info">

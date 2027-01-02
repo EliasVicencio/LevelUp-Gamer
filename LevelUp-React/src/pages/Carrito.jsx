@@ -1,7 +1,9 @@
+// LU_PRODUCT_IMAGES_V1
 
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import ProductImage from '../components/ProductImage';
 import '../styles/carrito.css';
 
 const formatPrice = value =>
@@ -103,25 +105,27 @@ export default function Carrito() {
                                         className="lu-cart-item"
                                     >
                                         <div className="lu-cart-visual">
-                                            <svg
-                                                width="42"
-                                                height="42"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="1.5"
-                                                strokeLinecap="round"
-                                                aria-hidden="true"
-                                            >
-                                                <rect
-                                                    x="2"
-                                                    y="6"
-                                                    width="20"
-                                                    height="12"
-                                                    rx="5"
-                                                />
-                                                <path d="M7 10v4M5 12h4M15 12h.01M19 10h.01" />
-                                            </svg>
+                                            <ProductImage src={item.imagenUrl} alt={item.nombre}>
+                                                <svg
+                                                    width="42"
+                                                    height="42"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="1.5"
+                                                    strokeLinecap="round"
+                                                    aria-hidden="true"
+                                                >
+                                                    <rect
+                                                        x="2"
+                                                        y="6"
+                                                        width="20"
+                                                        height="12"
+                                                        rx="5"
+                                                    />
+                                                    <path d="M7 10v4M5 12h4M15 12h.01M19 10h.01" />
+                                                </svg>
+                                            </ProductImage>
                                         </div>
 
                                         <div className="lu-cart-info">

@@ -1,3 +1,4 @@
+// LU_PRODUCT_IMAGES_V1
 
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -12,6 +13,7 @@ import pc from '../assets/gaming/pc_gamer.jpg';
 import mobile from '../assets/gaming/celular_gamer.jpg';
 import vr from '../assets/gaming/lentes_vr.jpg';
 
+import ProductImage from '../components/ProductImage';
 import '../styles/home.css';
 
 const platforms = [
@@ -251,27 +253,29 @@ export default function Home() {
                                     className="lu-card lu-card-interactive lu-home-product"
                                 >
                                     <div className="lu-product-visual">
-                                        <svg
-                                            width="56"
-                                            height="56"
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            strokeWidth="1.2"
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <rect
-                                                x="2"
-                                                y="6"
-                                                width="20"
-                                                height="12"
-                                                rx="5"
-                                            />
-                                            <path d="M7 10v4M5 12h4" />
-                                            <path d="M15 12h.01M19 10h.01" />
-                                        </svg>
+                                        <ProductImage src={product.imagenUrl} alt={product.nombre}>
+                                            <svg
+                                                width="56"
+                                                height="56"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="1.2"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                aria-hidden="true"
+                                            >
+                                                <rect
+                                                    x="2"
+                                                    y="6"
+                                                    width="20"
+                                                    height="12"
+                                                    rx="5"
+                                                />
+                                                <path d="M7 10v4M5 12h4" />
+                                                <path d="M15 12h.01M19 10h.01" />
+                                            </svg>
+                                        </ProductImage>
                                     </div>
 
                                     <span className="lu-badge lu-badge-primary">
